@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>表格实验</title>
+    <style type="text/css">
+        table.outerTable{
+            width: 300px;
+            margin: 0 auto;
+            border-collapse: collapse;
+            text-align: center;
+            border: 8px double #0000FF;
+        }
+        td{
+            border: solid 1px black;
+            text-align: center;
+        }
+        .table1{
+            width: 80%;
+            margin: 0 auto;
+            border: 1px solid black;
+            background-color: #ffffee;
+        }
+        .table2{
+            background-color: #fefefe;
+            width: 80%;
+            margin: 0 auto;
+            border: 1px solid black;
+        }
+    </style>
+</head>
+<body>
+    <table class="outerTable">
+        <tr>  <!--第一行-->
+            <td>1</td>
+            <td rowspan="2">2</td>
+            <td>
+                <table class="table2">
+                    <tr>
+                        <td>a</td>
+                        <td rowspan="2">b</td>
+                        <td>c</td>
+                    </tr>
+                    <tr>
+                        <td>d</td>
+                        <td>f</td>
+                    </tr>
+                    <tr>
+                        <td>g</td>
+                        <td>h</td>
+                        <td>i</td>
+                    </tr>
+
+                </table>
+            </td>
+        </tr>
+        <tr> <!--第二行-->
+            <td>
+                <table class="table2">
+                    <tr>
+                        <td>a</td>
+                        <td colspan="2">b</td>
+
+                    </tr>
+                    <tr>
+                        <td>d</td>
+                        <td>e</td>
+                        <td>f</td>
+                    </tr>
+                    <tr>
+                        <td>g</td>
+                        <td>h</td>
+                        <td>i</td>
+                    </tr>
+                </table>
+            </td>
+            <td>6</td>
+        </tr>
+        <tr>
+            <td>7</td>
+            <td>8</td>
+            <td>9</td>
+        </tr>
+
+    </table>
+
+
+</body>
+</html>

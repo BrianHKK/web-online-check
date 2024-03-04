@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hyy.webcheck.service.AnswerDao">
+    <!--根据文章id拿到回答-->
+    <select id="getAnswersByArticle" resultType="com.hyy.webcheck.bean.Answer">
+        select answers.answer_id    as 'answerId',
+               answers.user_id    as 'userId',
+               answers.content,
+               answers.release_time as 'releaseTime',
+               answers.update_time  as 'updateTime',
+               answers.score,
+               answers.question_id as 'questionId',
+               answers.show_times   as 'showTimes',
+               users.username       as 'username',
+               users.description    as 'authorDescription',
+               users.avatar         as 'authorAvatar'
+        from answers
+                 inner join users on answers.user_id = users.user_id
+        where answers.question_id = #{questionId}
+    </select>
+
+
+
+
+
+    <select id="getAnswersByIds" resultType="com.hyy.webcheck.bean.Answer">
+        select
+            answers.answer_id    as 'answerId',
+            answers.user_id    as 'userId',
+            answers.content,
+            answers.release_time as 'releaseTime',
+            answers.update_time  as 'updateTime',
+            answers.score,
+            answers.question_id as 'questionId',
+            answers.show_times   as 'showTimes',
+            users.username       as 'username',
+            users.description    as 'authorDescription',
+            users.avatar         as 'authorAvatar'
+        from answers
+        inner join users on answers.user_id = users.user_id
+        where
+        answers.user_id like #{userId}  and
+        users.username like #{username}
+        <if test="array !=null and array.length > 0">
+            and answers.question_id in
+            <foreach collection="array" item = "qid" open="(" separator="," close=")" index="index">
+                #{qid}
+            </foreach>
+        </if>
+    </select>
+
+
+
+
+
+    <select id="getAllScoreByStudent"  resultType="com.hyy.webcheck.bean.Answer">
+        SELECT
+            answers.answer_id AS 'answerId',
+                answers.user_id AS 'userId',
+                answers.content,
+            answers.release_time AS 'releaseTime',
+                answers.update_time AS 'updateTime',
+                answers.score,
+            answers.question_id AS 'questionId',
+            answers.submit_times AS 'submitTimes',
+
+            question.title AS 'questionTitle',
+                IF
+                    (
+                            now() > date_add( answers.update_time, INTERVAL 3 DAY )
+                        AND (
+                            now() > date_add( answers.update_time, INTERVAL 6 DAY )
+                            OR now() > date_add( question.release_time, INTERVAL 6 DAY )
+                            ),
+                        question.content,
+                        NULL
+                    ) AS 'compareText'
+        FROM
+            answers,
+            question
+        WHERE
+            answers.question_id = question.question_id
+          AND answers.user_id = #{userId}
+    </select>
+
+    <select id="getAllQuestionAnswer"  resultType="com.hyy.webcheck.bean.Answer">
+        SELECT
+            answers.answer_id AS 'answerId',
+            answers.user_id AS 'userId',
+            answers.release_time AS 'releaseTime',
+            answers.update_time AS 'updateTime',
+            answers.question_id AS 'questionId',
+            answers.score AS 'score',
+            question.title AS 'questionTitle'
+        FROM answers
+        LEFT JOIN question ON answers.question_id = question.question_id
+        ORDER BY answers.user_id,answers.question_id
+    </select>
+
+
+
+    <!--改分-->
+    <update id="judgeScore">
+        update answers
+        SET score = #{score} ,update_time = #{updateTime}
+        WHERE answer_id = #{answerId}
+    </update>
+
+    <!--增加查看次数-->
+    <update id="addShowTimes">
+        update answers
+        SET show_times= show_times + 1
+        WHERE answer_id = #{answerId}
+    </update>
+
+    <!--增加回答-->
+    <insert id="postAnswer">
+        insert into answers(question_id, user_id, content, release_time, update_time)
+        values (#{questionId}, #{userId}, #{content}, #{releaseTime}, #{releaseTime});
+    </insert>
+
+
+<!--    <insert id="postAnswer" >-->
+<!--        insert into answers(question_id, user_id, content, release_time, update_time)-->
+<!--        values (#{questionId}, #{userId}, #{content}, #{releaseTime}, #{releaseTime});-->
+
+<!--        <selectKey keyProperty="answer_id" order="AFTER" resultType="int">-->
+<!--            SELECT LAST_INSERT_ID()-->
+<!--        </selectKey>-->
+<!--    </insert>-->
+
+
+    <select id="checkSubmit" resultType="Integer">
+        select count(*)
+        from answers
+        where user_id = #{userId} and question_id = #{questionId}
+    </select>
+
+    <update id="changeAnswer">
+        update answers
+        SET content= #{content},update_time = #{updateTime}
+        WHERE user_id = #{userId} and question_id = #{questionId}
+    </update>
+
+    <select id="searchAnswer" resultType="String">
+        select content
+        from answers
+        where answer_id = #{answerId}
+    </select>
+
+    <select id="searchQuestionIdByAnswerId" resultType="Integer">
+        select question_id
+        from answers
+        where answer_id = #{answerId}
+    </select>
+
+    <select id="searchAnswerIdByQUid" resultType="Integer">
+        select answer_id
+        from answers
+        where question_id = #{questionId} and user_id = #{userId}
+    </select>
+
+
+
+</mapper>

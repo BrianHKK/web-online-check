@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- （旋转动画+变色布局） -->
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        .container {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin: 50px auto;
+            /* background-color: #eee; */
+            border-radius: 50%;
+        }
+
+        .dot {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: #000000;
+            border-radius: 50%;
+            opacity: 0.5;
+            /* animation: rotate 8s steps(8) infinite; */
+            /* animation: rotate 8s linear infinite; */
+            animation: rotate 8s linear infinite;
+            transform: translateX(50%);
+            transform-origin: 50px 50px;
+        }
+
+        .dot:nth-child(1) {
+            opacity: 1;
+            animation-delay: -7s;
+        }
+
+        .dot:nth-child(2) {
+            opacity: calc(7/8);
+            animation-delay: -6s;
+        }
+
+        .dot:nth-child(3) {
+            opacity: calc(6/8);
+            animation-delay: -5s;
+        }
+
+        .dot:nth-child(4) {
+            opacity: calc(5/8);
+            animation-delay: -4s;
+        }
+
+        .dot:nth-child(5) {
+            opacity: calc(4/8);
+            animation-delay: -3s;
+        }
+
+        .dot:nth-child(6) {
+            opacity: calc(3/8);
+            animation-delay: -2s;
+        }
+
+        .dot:nth-child(7) {
+            opacity: calc(2/8);
+            animation-delay: -1s;
+        }
+
+        .dot:nth-child(8) {
+            opacity: calc(1/8);
+            animation-delay: 0s;
+        }
+
+        @keyframes rotate {
+            0% {
+                transform: rotate(calc(360deg/8 * 0));
+            }
+
+            12.5% {
+                transform: rotate(calc(360deg/8 * 1));
+            }
+
+            25% {
+                transform: rotate(calc(360deg/8 * 2));
+            }
+
+            37.5% {
+                transform: rotate(calc(360deg/8 * 3));
+            }
+
+            50% {
+                transform: rotate(calc(360deg/8 * 4));
+            }
+
+            62.5% {
+                transform: rotate(calc(360deg/8 * 5));
+            }
+
+            75% {
+                transform: rotate(calc(360deg/8 * 6));
+            }
+
+            87.5% {
+                transform: rotate(calc(360deg/8 * 7));
+            }
+
+            100% {
+                transform: rotate(calc(360deg/8 * 8));
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+    </div>
+</body>
+
+</html>

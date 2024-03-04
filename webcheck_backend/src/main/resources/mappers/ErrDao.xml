@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hyy.webcheck.service.ErrDao">
+
+    <select id="getErrResultFromUid" resultType="com.hyy.webcheck.bean.err.ErrResult">
+        SELECT
+            errs.question_id AS 'questionId',
+            CASE
+                WHEN errs.update_time &lt; question.show_time AND errs.content != '[]' THEN "['存在错误']"
+                ELSE errs.content
+            END AS 'content',
+            question.title AS 'questionTitle',
+            question.show_time AS 'showTime',
+            errs.update_time AS 'updateTime'
+        FROM
+            errs
+        INNER JOIN question ON errs.question_id = question.question_id
+        WHERE
+            errs.user_id = #{userId}  AND
+            errs.update_time &lt; question.show_time
+        UNION ALL
+        SELECT
+            errs.question_id AS 'questionId',
+            errs.content AS 'content',
+            question.title AS 'questionTitle',
+            question.show_time AS 'showTime',
+            errs.update_time AS 'updateTime'
+        FROM
+            errs
+        INNER JOIN question ON errs.question_id = question.question_id
+        WHERE
+            errs.user_id = #{userId} AND
+            errs.update_time >= question.show_time
+    </select>
+
+<!--    可以优化，仅用一个函数-->
+    <select id="getErrResultFromQUid" resultType="com.hyy.webcheck.bean.err.SimpleErr">
+        SELECT
+                CASE
+                    WHEN errs.update_time &lt; question.show_time AND errs.content != '[]' THEN "['存在错误']"
+                    ELSE errs.content
+                    END AS 'content',
+                question.title AS 'questionTitle',
+                question.show_time AS 'showTime',
+                errs.update_time AS 'updateTime'
+        FROM
+            errs
+                INNER JOIN question ON errs.question_id = question.question_id
+        WHERE
+            errs.user_id = #{userId}  AND
+            errs.question_id = #{questionId}  AND
+            errs.update_time &lt; question.show_time
+        UNION ALL
+        SELECT
+                errs.content AS 'content',
+                question.title AS 'questionTitle',
+                question.show_time AS 'showTime',
+                errs.update_time AS 'updateTime'
+        FROM
+            errs
+                INNER JOIN question ON errs.question_id = question.question_id
+        WHERE
+            errs.user_id = #{userId} AND
+            errs.question_id = #{questionId}  AND
+            errs.update_time >= question.show_time
+    </select>
+
+
+    <select id="getErrResultFromQUidByTeacher"  resultType="com.hyy.webcheck.bean.err.SimpleErr">
+        SELECT
+            errs.content AS 'content',
+                question.title AS 'questionTitle',
+                question.show_time AS 'showTime',
+                errs.update_time AS 'updateTime'
+        FROM
+            errs
+                INNER JOIN question ON errs.question_id = question.question_id
+        WHERE
+            errs.user_id = #{userId} AND
+            errs.question_id = #{questionId}
+    </select>
+
+</mapper>

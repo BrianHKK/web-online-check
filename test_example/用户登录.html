@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户登录</title>
+    <style>
+        fieldset {
+            background-color: #663399;
+            width: 300px;
+            text-align: center;
+        }
+
+        h2 {
+            background-color: grey;
+            opacity: 0.7;
+        }
+
+        span {
+            color: white;
+        }
+
+        td {
+            text-align: center;
+            height: 38px;
+
+        }
+
+        .button-box {
+            display: flex;
+            margin: 0 auto;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .table-box {
+            width: 270px;
+            margin-left: 30px;
+        }
+    </style>
+</head>
+
+<body>
+    <form onsubmit="return false;">
+        <fieldset>
+            <legend>
+                <h2>用户登录</h2>
+            </legend>
+            <div class="table-box">
+                <table>
+                    <tr>
+                        <td><span>用户名</span></td>
+                        <td><input type="text" id="username"></td>
+                    </tr>
+                    <tr>
+                        <td><span>密 码</span></td>
+                        <td><input type="password" id="password"></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="button-box">
+                <input id="submit" type="submit" value="提交">
+                <input id="reset" type="reset" onclick="return handleReset()" value="重置">
+            </div>
+        </fieldset>
+    </form>
+
+    <script>
+        function $(id) {
+            return document.getElementById(id);
+        }
+        $("submit").click = function () {
+            handleSubmit();
+        }
+        $("reset").click = function () {
+            handleReset();
+        }
+        function handleSubmit() {
+            var username = $("username")
+            var password = $("password")
+            console.log(username, password)
+            var flag = true
+            var str = ""
+            if (username.value == "") {
+                username.focus()
+                str += "用户名不能为空\n"
+                flag = false
+            } else if (username.value.length < 8 || username.value.length > 20) {
+                username.focus()
+                str += "用户名长度需在8 - 20 个字符内\n"
+                flag = false
+            }
+
+            if (password.value == "") {
+                if (flag == true) {
+                    password.focus();
+                }
+                flag = false;
+                str += "密码不能为空";
+            } else if (password.value.length < 8 || password.value.length > 20) {
+                if (flag == true) {
+                    password.focus();
+                }
+                flag = false;
+                str += "密码长度需在8 - 20 个字符内";
+            }
+            if (flag == false) {
+                alert(str);
+            } else {
+                alert("提交成功");
+            }
+            return flag;
+        }
+        function handleReset() {
+            return confirm("确认重置吗？");
+        }
+        window.handleReset = handleReset;
+        window.handleSubmit = handleSubmit;
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,89 @@
+{
+    "openapi": "3.0.1",
+    "info": {
+        "title": "类 微博",
+        "description": "",
+        "version": "1.0.0"
+    },
+    "tags": [
+        {
+            "name": "帖子模块"
+        },
+        {
+            "name": "用户模块"
+        },
+        {
+            "name": "通知模块"
+        },
+        {
+            "name": "投票模块"
+        }
+    ],
+    "paths": {
+        "/api/vote/vote": {
+            "post": {
+                "summary": "投票",
+                "tags": [
+                    "投票模块"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "userId": {
+                                        "type": "integer"
+                                    },
+                                    "topicId": {
+                                        "type": "integer"
+                                    },
+                                    "optionId": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "userId",
+                                    "topicId",
+                                    "optionId"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "投票成功",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {}
+                                    },
+                                    "required": [
+                                        "code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {},
+        "securitySchemes": {}
+    },
+    "servers": []
+}

@@ -1,0 +1,45 @@
+# mysql
+spring:
+  datasource:
+    #MySQL配置
+    url: jdbc:mysql://{数据库IP}:{数据库端口}/{数据表}?useUnicode=true&characterEncoding=UTF-8&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: {你的用户名}
+    password: {你的密码}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  # Redis数据库索引（默认为0）
+  redis:
+    # Redis数据库索引（默认为0）
+    database: 0
+    # Redis服务器地址
+    host: {Redis服务器地址}
+    #    host: 127.0.0.1
+    # Redis服务器连接端口
+    port: 6379
+    # 连接超时时间（毫秒）
+    timeout: 5000
+    password: {密码}
+#    jedis:
+#      pool:
+#        # 连接池最大连接数（使用负值表示没有限制）
+#        max-active: 8
+#        # 连接池最大阻塞等待时间（使用负值表示没有限制）
+#        max-wait: 1
+#        # 连接池中的最大空闲连接
+#        max-idle: 8
+#        # 连接池中的最小空闲连接
+#        min-idle: 0
+
+#找到mappers
+mybatis:
+  #标注待解析的mapper的xml文件位置
+  mapper-locations: classpath:mappers/*.xml
+  #标注实体类位置
+  type-aliases-package: com.hyy.webcheck.bean
+  #字段null也返回
+  configuration:
+    call-setters-on-nulls: true
+
+server:
+  port: 5520
+  servlet:
+    context-path: /

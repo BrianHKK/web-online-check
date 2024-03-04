@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hyy.webcheck.service.CodeDao">
+
+    <select id="searchCode" resultType="com.hyy.webcheck.bean.Code">
+        SELECT
+            code_id AS 'codeId',
+            question_id AS 'questionId',
+            code AS 'code'
+        FROM
+            code
+        <if test="questionId != null">WHERE question_id = #{questionId}</if>
+    </select>
+
+
+
+    <!--增加校验代码-->
+    <insert id="postCheckCode">
+        insert into code(question_id,code)
+        values (#{questionId}, #{code});
+    </insert>
+
+    <!--修改校验代码-->
+    <update id="updateCheckCode">
+        update code
+        SET code=#{code}, question_id= #{questionId}
+        WHERE code_id = #{codeId}
+    </update>
+
+
+    <delete id="deleteCode" parameterType="Integer">
+        delete from code
+        where code_id = #{codeId}
+    </delete>
+
+</mapper>

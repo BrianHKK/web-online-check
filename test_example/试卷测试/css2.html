@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        :root {
+            --width: 10px;
+        }
+
+        div {
+            width: calc(var(--width));
+        }
+
+        .g-item {
+            width: 20px;
+            height: 20px;
+            background-color: black;
+            animation: rotate 3s infinite linear;
+            animation-delay: calc(var(--delay) * -1s);
+        }
+
+        @keyframes rotate {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="g-container">
+        <div class="g-item" style="--delay: 0"></div>
+        <div class="g-item" style="--delay: 1"></div>
+        <div class="g-item" style="--delay: 2"></div>
+    </div>
+</body>
+
+</html>

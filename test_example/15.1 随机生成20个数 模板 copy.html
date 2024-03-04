@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>随机产生20个4位整数</title>
+</head>
+
+<body>
+    <div>
+        <textarea name="num-area" id="num-area" cols="50" rows="10"></textarea>
+    </div>
+    <div>
+        <button id="random-btn" onclick="handleGenerate()">随机产生20个整数</button>
+        <button id="divide-btn" onclick="handleSearch()">找出能被5整除的整数</button>
+        <button id="reset-btn" onclick="handleReset()">重置</button>
+    </div>
+
+    <script>
+        // write your code here
+        var arr = [];
+        var area = document.getElementById("num-area");
+        function handleGenerate() {
+            area.textContent = "";
+            arr.length = 0;
+            let output = "随机产生20个4位整数，分别如下：\n";
+            for (let i = 0; i < 20; i++) {
+                arr.push(parseInt(Math.random() * (9999 - 1000) + 1000));
+                output += arr[i];
+                output += ",";
+            }
+            output = output.substring(0, output.length - 1);
+            area.textContent += output + "\n";
+
+            let output2 = "从小到大排序后结果为：\n";
+            arr.sort();
+            arr.forEach(element => {
+                output2 += ("" + element + ",");
+            });
+            output2 = output2.substring(0, output2.length - 1);
+            area.textContent += output2 + "\n";
+        }
+        function handleSearch() {
+            if (arr.length == 0) return;
+            let output3 = "能被5整除的整数有：\n";
+            for (let i = 0; i < arr.length; i++) {
+                if (arr[i] % 5 == 0) {
+                    output3 += ("" + arr[i] + ",");
+                }
+            }
+            output3 = output3.substring(0, output3.length - 1);
+            area.textContent += output3 + "\n";
+        }
+        function handleReset() {
+            arr.length = 0;
+            area.textContent = "";
+        }
+        // 不可删, 用于自动化测试
+        window.handleGenerate = handleGenerate;
+        window.handleSearch = handleSearch;
+        window.handleReset = handleReset;
+    </script>
+</body>
+
+</html>

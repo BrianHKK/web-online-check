@@ -1,0 +1,50 @@
+package com.hyy.webcheck.service;
+
+import com.hyy.webcheck.bean.user.User;
+import com.hyy.webcheck.bean.user.UserToken;
+import org.apache.ibatis.annotations.Param;
+import org.springframework.stereotype.Repository;
+
+
+import java.util.List;
+
+@Repository
+public interface UserDao {
+    List<String> getAllUserId();
+
+    User getUserInfoById(@Param("userId") String userId);
+
+    // return the number of inserted row
+    int insertLoginInfo(@Param("userId") String userId, @Param("password") String password);
+
+    int insertRegisterInfo(@Param("userId") String userId, @Param("password") String password);
+
+    int updateAvatarUrl(@Param("userId") String userId, @Param("avatar") String avatar);
+
+    int updateBackground(@Param("userId") String userId, @Param("background") String background);
+
+    int updateDescription(@Param("userId") String userId, @Param("description") String description);
+
+    int updateEmail(@Param("userId") String userId, @Param("email") String email);
+
+    int updateUserName(@Param("userId") String userId, @Param("userName") String userName);
+
+    int updatePassword(@Param("userId") String userId, @Param("password") String oldPassword,
+                       @Param("newPassword") String newPassword);
+
+    int getArticleNumber(@Param("userId") String userId);
+
+    int getQuestionNumber(@Param("userId") String userId);
+
+    int getChoiceNumber(@Param("userId") String userId);
+
+    int checkUser(String userId, String password);
+
+    UserToken checkUserToken(@Param("userId") String userId,@Param("password") String password);
+
+    List<User> getAllStudent(@Param("semester") String semester);
+
+    UserToken login(@Param("userId") String userId,@Param("password") String password);
+
+    UserToken register(@Param("userId") String userId,@Param("password") String password);
+}

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hyy.webcheck.service.QuestionDao">
+    <!--根据文章id拿到回答-->
+    <select id="getQuestions" resultType="com.hyy.webcheck.bean.Question">
+        SELECT
+            question.question_id AS 'questionId',
+            question.user_id AS 'userId',
+            question.title,
+            question.content,
+            question.html,
+            question.display,
+            question.`show`,
+            question.description,
+            question.example,
+            question.release_time AS 'releaseTime',
+            question.update_time AS 'updateTime',
+            question.ddl AS 'ddl',
+            question.type AS 'type',
+            users.username AS 'username'
+        FROM
+            question,
+            users
+        WHERE
+            question.user_id = users.user_id
+    </select>
+
+    <!-- 抓取问题信息（已忽视分数）-->
+    <select id="getQuestionInfoWithScore" resultType="com.hyy.webcheck.bean.QuestionWithScore">
+        SELECT
+            question.question_id AS 'questionId',
+            question.title
+        FROM
+            question
+    </select>
+
+
+    <!-- 获取简要问题列表-->
+    <select id="getQuestionInfo" resultType="com.hyy.webcheck.bean.SimpleQuestion">
+        SELECT
+            question.question_id AS 'questionId',
+            question.title,
+            question.description,
+            question.example,
+            question.type AS 'type',
+            question.ddl
+        FROM
+            question
+        <if test="show != null">
+            WHERE question.show = #{show}
+        </if>
+    </select>
+
+
+    <select id="searchQuestion" resultType="String">
+        SELECT html
+        FROM question
+        where question_id = #{questionId}
+    </select>
+
+
+    <!--增加问题-->
+    <insert id="postQuestion">
+        insert into question(title,  content ,user_id, html , release_time, update_time,
+                             display,`show`,description,example,ddl)
+        values (#{title}, #{content}, #{userId} , #{html}, #{releaseTime}, #{releaseTime},
+                #{display},#{show},#{description},#{example},#{ddl});
+    </insert>
+
+<!--    <select id="getQuestionsWithAllStudentsScore" resultType="com.hyy.webcheck.bean.Question">-->
+<!--        SELECT-->
+<!--            question.question_id AS 'questionId',-->
+<!--            question.user_id AS 'userId',-->
+<!--            question.title,-->
+<!--            question.content,-->
+<!--            question.display,-->
+<!--            question.description,-->
+<!--            question.example,-->
+<!--            question.release_time AS 'releaseTime',-->
+<!--            question.update_time AS 'updateTime',-->
+<!--            -->
+<!--            users.username AS 'username'-->
+<!--        FROM-->
+<!--            question,-->
+<!--            users-->
+<!--        WHERE-->
+<!--            question.user_id = users.user_id-->
+<!--    </select>-->
+
+    <select id="getUserScoreList" resultType="com.hyy.webcheck.bean.user.UserOneScore">
+        SELECT
+            users.user_id AS 'userId',
+            users.username AS 'userName',
+            answers.score
+        FROM
+            users
+        LEFT JOIN answers on users.user_id = answers.user_id
+        WHERE
+            answers.question_id = #{questionId}
+
+    </select>
+
+    <update id="updateQuestion">
+        update question
+        SET title=#{title}, content= #{content},update_time = #{updateTime},
+            user_id = #{userId},html=#{html},display = #{display} , `show` = #{show} , description=#{description},
+            example = #{example},ddl = #{ddl}
+        WHERE question_id = #{questionId}
+    </update>
+
+    <delete id="deleteQuestion" parameterType="Integer">
+        delete from question
+        where question_id = #{questionId}
+    </delete>
+
+</mapper>

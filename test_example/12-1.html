@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML5 练习网站</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #EEEEEE;
+        }
+
+        main {
+            width: 960px;
+            margin: 0 auto;
+            padding-top: 45px;
+        }
+
+        header {
+            text-align: center;
+        }
+
+        .title {
+            background-color: #6699FF;
+            color: #fff;
+            text-shadow: 2px 2px 8px #FF0000;
+            height: 50px;
+            line-height: 50px;
+            width: 100%;
+            margin: 0 auto;
+            margin-bottom: 12px;
+
+        }
+
+        h3,
+        h4 {
+            margin-bottom: 12px;
+        }
+
+        figcaption,
+        section {
+            font-size: 15px;
+        }
+
+        .main-body {
+
+            width: 890px;
+            margin: 0 auto;
+            margin-top: 15px;
+        }
+
+        section {
+            display: inline-block;
+            width: 180px;
+            text-align: justify;
+            /* background-color: skyblue; */
+        }
+
+        .main-body section:not(:last-child) {
+            border-right: 3px solid red;
+            padding-right: 10px;
+        }
+
+        .main-body section:not(:first-child) {
+            padding-left: 10px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 1.1rem;
+        }
+
+        .main-body>p {
+            text-indent: 2em;
+            column-count: 4;
+            column-gap: 50px;
+            column-rule: 4px solid red;
+            text-align: justify;
+        }
+
+        .block {
+            display: block;
+            text-indent: 2em;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <header>
+            <hgroup>
+                <h2 class="title">提前探班：HUAWEI CONNECT 2016大透析</h2>
+                <h4>为什么华为要自主办HUAWEI CONNECT旗舰大会？</h4>
+                <figure>
+                    <img src="http://172.31.233.204/resource/img/exp12_1.jpg" alt="">
+                    <figcaption>▲华为常务董事、战略Marketing总裁徐文伟</figcaption>
+                </figure>
+            </hgroup>
+        </header>
+        <div class="main-body">
+            <p>
+                <span class="block">
+                    徐文伟在采访中把HC2016大会的举办归结于华为历史的发展，他表示：“华为发展的过程，我认为可以分为三个阶段。第一个阶段，华为主要参加行业组织和外部机构举办的活动。比如每年的巴展、CeBIT和interop等等。第二个阶段，随着公司的发展，华为除了在继续参与这些活动之外，也开始自行组织一些有特定主题、面向特定受众的活动。比如HCC（华为云计算大会）、HNC（华为网络大会）、HDC（华为开发者大会）等。第三个阶段，
+                    华为开始筹划组织HUAWEI CONNECT这样的旗舰大会。华为希望通过构筑平台开放能力，最终释放整个ICT产业的生产力、推进社会进步。
+                </span>
+                <span
+                    class="block">关于本次大会的定位，徐文伟也表示：“华为认为作为一场旗舰大会应该拥有行业最前沿的内容，能吸引各类型、各层级的行业领袖和精英参会，成为企业高层商业与战略的交流平台。”</span>
+                <span class="block">同时，徐文伟指出：“在这次HUAWEI CONNECT全联接大会上，华为将系统阐述华为
+                    业务战略方向、关键举措和实践，分享行业最前瞻的洞察，为行业领袖和精英提供一个商业与战略对话平台，全方位构建华为的行业领导力。华为将这次大会打造成一次生态大会，与客户、合作伙伴、产业组织、开发者共同引领并推动产业发展，发布创新领先的ICT产品与解
+                    决方案。”</span>
+            </p>
+        </div>
+        <footer>
+            <strong>标签：华为，云计算 &nbsp;&nbsp; it168网站原创 &copy;2016-08-26</strong>
+        </footer>
+        </article>
+</body>
+
+</html>

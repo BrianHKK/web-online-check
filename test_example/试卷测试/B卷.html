@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        .container {
+            width: 1080px;
+            height: 650px;
+            margin: 0 auto;
+        }
+
+        table {
+            width: 100%;
+            height: 100%;
+        }
+
+        .header {
+            height: 150px;
+        }
+
+        /* 左侧宽度 */
+        .header-left,
+        .main-left {
+            background-color: #e91a1a;
+            width: 30%;
+        }
+
+        .header-right {
+            background-color: greenyellow;
+        }
+
+        /* main-left-table */
+        .main-left-table .person-info,
+        .main-left-table .time-footer {
+            height: 32px;
+            background-color: rgb(230, 79, 128);
+        }
+
+        /* main-right-table */
+        .main-right-table .menu-list {
+            height: 60px;
+            background-color: #C60E5C;
+        }
+
+        .main-right-table .menu-item td {
+            background-color: #ECE3EB;
+        }
+
+        .main-right-table .pic-footer {
+            height: 120px;
+            background-color: #C60E5C;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 两行两列布局，细分后左下三行、右下三行 -->
+    <table class="container">
+        <tr class="header">
+            <td class="header-left">logo</td>
+            <td class="header-right">pic</td>
+        </tr>
+        <tr class="main">
+            <td class="main-left">
+                <table class="main-left-table">
+                    <tr class="person-info">
+                        <td>person-info</td>
+                    </tr>
+                    <tr class="school-news">
+                        <td>school-news</td>
+                    </tr>
+                    <tr class="time-footer">
+                        <td>time-footer</td>
+                    </tr>
+                </table>
+            </td>
+            <td class="main-right">
+                <table class="main-right-table">
+                    <tr class="menu-list">
+                        <td>menu-list</td>
+                        <td>menu-list</td>
+                        <td>menu-list</td>
+                        <td>menu-list</td>
+                    </tr>
+                    <tr class="menu-item">
+                        <td>menu-item</td>
+                        <td>menu-item</td>
+                        <td>menu-item</td>
+                        <td>menu-item</td>
+
+                    </tr>
+                    <tr class="pic-footer">
+                        <td>footer</td>
+                        <td>footer</td>
+                        <td>footer</td>
+                        <td>footer</td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+
+    </table>
+</body>
+
+</html>

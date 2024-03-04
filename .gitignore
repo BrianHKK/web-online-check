@@ -1,0 +1,15 @@
+.vscode/*
+.idea/*
+
+test/*
+exp/*
+
+testForNew/*
+
+testForNode/*
+
+testForSfling/
+
+WebOnlineCheckBackend/src/main/resources/*.yml
+
+sqlData/*

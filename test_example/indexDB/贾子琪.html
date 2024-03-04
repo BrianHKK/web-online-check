@@ -1,0 +1,286 @@
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手机通讯录管理器</title>
+    <style>
+      .container {
+        width: 450px;
+        margin: 0 auto;
+      }
+
+      h2 {
+        text-align: center;
+        background-color: #eaeaea;
+      }
+
+      fieldset {
+        text-align: center;
+      }
+
+      .button-box {
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <!-- 请勿改动id、button数量及顺序,其他可视情况更改 -->
+      <header>
+        <h2>手机通讯录管理器</h2>
+      </header>
+      <form onsubmit="return false;">
+        <fieldset>
+          <legend>简易手机通讯录</legend>
+          姓名：<input type="text" name="name" id="name"> <br>
+          电话：<input type="text" name="phone" id="phone">
+          <div class="button-box">
+            <input type="button" value="添加" onclick="handleAdd()">
+            <input type="button" value="查询" onclick="handleSearch()">
+            <input type="button" value="删除" onclick="handleDelete()">
+            <input type="button" value="重置" onclick="handleReset()">
+          </div>
+          <textarea name="content" id="content" cols="35" rows="12" readonly="true"></textarea>
+        </fieldset>
+      </form>
+      <div>
+        <h2>前端工作室设计 <br>版权所有©,2017-2020</h2>
+      </div>
+    </div>
+    <script>
+      // 参考如下：
+      // 创建数据库
+      var db = null;
+      var request, objStorel;
+      var DBName = "phoneInfo",
+        DBVersion = 1.0;
+    //   var indexedDB =
+    //     window.indexedDB || window.mozIndexedDB || window.webkitIndexedDB;
+      function $(id) {
+        return document.getElementById(id);
+      }
+      function createDB() {
+        var req1 = indexedDB.open(DBName, DBVersion);
+        //捕获连接失败事件，并处理
+        req1.onerror = function (event) {
+          alert("数据库连接失败：" + event.target.errorCode); //提示错误
+        };
+        req1.onupgradeneeded = function (event) {
+          // 当此数据库需要创建或升级时
+          var db = request.result;
+          var objectStore = db.createObjectStore("phone", { keyPath: "phone" });
+          objectStore.createIndex("name", "name", { unique: false });
+          objectStore.createIndex("phone", "phone", { unique: false });
+          //填入一些初始信息--TODO
+          displayData();
+        };
+        req1.onsuccess = function (event) {
+          db = event.target.result;
+          displayData();
+        };
+      }
+      function displayData() {
+        // 在输入框中显示数据库中的信息
+        var transaction = db.transaction(["phone"], "readonly");
+        var objectStore = transaction.objectStore("phone");
+        var request = objectStore.getAll();
+        request.onsuccess = function (event) {
+          var data = event.target.result;
+          var cursorRequest = objectStore.openCursor();
+          var result = "姓名\t\t电话\n";
+          var flag = false;
+          cursorRequest.onsuccess = function (event) {
+            var cursor = event.target.result;
+            if (cursor) {
+              flag = true;
+              var name = cursor.value.name;
+              var phone = cursor.value.phone;
+              result += name + "\t-----\t" + phone + "\n";
+              cursor.continue();
+            }else{
+              if (flag) {
+                $("content").innerHTML = result;
+              } else {
+                $("content").innerHTML = "数据为空...";
+              }
+            }
+          };
+        };
+      }
+      // 处理添加
+      function handleAdd() {
+        var req1 = indexedDB.open(DBName, DBVersion);
+        req1.onsuccess = function (event) {
+          var flag = true;
+          var tmp = "";
+          if ($("phone").value == "") {
+            tmp += "电话不能为空！";
+            flag = false;
+          } else if (/[^0-9]/.test($("phone").value)) {
+            tmp += "电话不能包含特殊字符！";
+            flag = false;
+          }
+          if ($("name").value == "") {
+            tmp += "姓名不能为空！";
+            flag = false;
+          } else if (!/^[\u4e00-\u9fa5a-zA-Z]+$/.test($("name").value)) {
+            tmp += "姓名不能包含特殊字符！";
+            flag = false;
+          }
+          if (flag == false) {
+            alert(tmp);
+            return;
+          }
+          if (!db) {
+            alert("请先打开数据库!");
+            return;
+          }
+          var transaction = db.transaction(["phone"], "readwrite");
+          var objectStore = transaction.objectStore("phone");
+          var request = objectStore.get($("phone").value);
+          request.onsuccess = function (event) {
+            var data = event.target.result;
+            if (data) {
+              var confirmResult = confirm(
+                "通讯录已有该电话，是否确认更新旧姓名？"
+              );
+              if (confirmResult) {
+                var request1 = objectStore.put({
+                  name: $("name").value,
+                  phone: $("phone").value,
+                });
+                request1.onsuccess = function (event) {
+                  alert("数据添加成功");
+                  console.log("数据添加成功");
+                  displayData();
+                };
+                request1.onerror = function (event) {
+                  alert("数据添加失败");
+                  console.log("数据添加失败");
+                };
+                displayData();
+              }
+            } else {
+              var request1 = objectStore.add({
+                name: $("name").value,
+                phone: $("phone").value,
+              });
+              displayData();
+            }
+          };
+        };
+      }
+      // 处理查询
+      function handleSearch() {
+        var req1 = indexedDB.open(DBName, DBVersion);
+        req1.onsuccess = function (event) {
+          var SearchName = $("name").value;
+          var SearchPhone = $("phone").value;
+          var transaction = db.transaction(["phone"], "readonly");
+          var objectStore = transaction.objectStore("phone");
+          var request = objectStore.getAll();
+          request.onsuccess = function (event) {
+            var data = event.target.result;
+            var cursorRequest = objectStore.openCursor();
+            var result = "姓名\t\t电话\n";
+            var flag = false;
+            cursorRequest.onsuccess = function (event) {
+              var cursor = event.target.result;
+              if (cursor) {
+                var name = cursor.value.name;
+                var phone = cursor.value.phone.toString();
+                if (
+                  phone.startsWith(SearchPhone) &&
+                  name.startsWith(SearchName)
+                ) {
+                  result += name + "\t-----\t" + phone + "\n";
+                  flag = true;
+                }
+                cursor.continue();
+              }else{
+                if (flag) {
+                $("content").innerHTML = result;
+              } else {
+                $("content").innerHTML = "未查询到对应数据...";
+              }
+              }
+              
+            };
+            cursorRequest.onerror = function (event) {
+              alert("数据检索失败！");
+            };
+          };
+        };
+      }
+      // 处理删除
+      function handleDelete() {
+        var req1 = indexedDB.open(DBName, DBVersion);
+        req1.onsuccess = function (event) {
+          var SearchName = $("name").value;
+          var SearchPhone = $("phone").value;
+          if(SearchName==''&&SearchPhone==''){
+            alert('姓名和电话不可为空！');
+            return;
+          }
+          var matchingRecords = 0;
+          var PhoneValue = "";
+          var transaction = db.transaction(["phone"], "readwrite");
+          var objectStore = transaction.objectStore("phone");
+          var request = objectStore.getAll();
+          request.onsuccess = function (event) {
+            var data = event.target.result;
+            var cursorRequest = objectStore.openCursor();
+            cursorRequest.onsuccess = function (event) {
+              var cursor = event.target.result;
+              if (cursor) {
+                var name = cursor.value.name;
+                var phone = cursor.value.phone;
+                if (
+                  phone.startsWith(SearchPhone) &&
+                  name.startsWith(SearchName)
+                ) {
+                  PhoneValue = phone;
+                  matchingRecords++;
+                }
+                cursor.continue();
+              } else {
+                if (matchingRecords > 1) {
+                  alert("删除的内容匹配多项，删除失败！");
+                } else if(matchingRecords ==0){
+                  alert('无法查找到对应内容！');
+                }else {
+                  objectStore.delete(PhoneValue);
+                  displayData();
+                }
+              }
+            };
+            cursorRequest.onerror = function (event) {
+              alert("！");
+            };
+          };
+        };
+      }
+
+      // 处理重置
+      function handleReset() {
+        $("phone").value = "";
+        $("name").value = "";
+      }
+
+      // 如果出现TypeError: Cannot read properties of undefined (reading 'transaction')
+      // 可以尝试在handleXXX回调函数中重新open数据库初始化。
+      // 在request.onsuccess赋值db后继续续写逻辑。
+
+      // 页面加载时首先检测并创建数据库
+      createDB();
+
+      // 为了网站校验而需要额外设置的，正常情况下不需要
+      window.handleAdd = handleAdd;
+      window.handleSearch = handleSearch;
+      window.handleDelete = handleDelete;
+      window.handleReset = handleReset;
+    </script>
+  
+
+</body></html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>表格实验</title>
+    <style>
+        table {
+            border: 8px double #0000ff;
+            margin: 0 auto;
+        }
+
+        .outTable {
+            width: 300px;
+            text-align: center;
+        }
+
+        td {
+            border-color: black;
+        }
+
+        .outTable>tr>td {
+            border: 1px solid black;
+        }
+
+        .innerTable {
+            width: 80%;
+        }
+
+        .innerTable1 {
+            background-color: #ffffee;
+        }
+
+        .innerTable2 {
+            background-color: #fefefe;
+        }
+    </style>
+</head>
+
+<body>
+    <table class="outTable" border="8px" align="center" cellspacing="0" cellpadding="0" width="300px">
+        <tr>
+            <td>1</td>
+            <td rowspan="2">2</td>
+            <td>
+                <table class="innerTable innerTable1" border="1px" align="center" bordercolor="black">
+                    <tr>
+                        <td>a</td>
+                        <td rowspan="2">b</td>
+                        <td>c</td>
+                    </tr>
+                    <tr>
+                        <td>d</td>
+                        <td>f</td>
+                    </tr>
+                    <tr>
+                        <td>g</td>
+                        <td>h</td>
+                        <td>i</td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <table class="innerTable innerTable2" border="1px" bordercolor="black" align="center">
+                    <tr>
+                        <td>a</td>
+                        <td colspan="2">b</td>
+                    </tr>
+                    <tr>
+                        <td>d</td>
+                        <td>e</td>
+                        <td>f</td>
+                    </tr>
+                    <tr>
+                        <td>g</td>
+                        <td>h</td>
+                        <td>i</td>
+                    </tr>
+                </table>
+            </td>
+            <td>
+                6
+            </td>
+        </tr>
+        <tr>
+            <td>7</td>
+            <td>8</td>
+            <td>9</td>
+        </tr>
+    </table>
+
+</body>
+
+</html>

@@ -1,0 +1,948 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "类 微博",
+    "description": "",
+    "version": "1.0.0"
+  },
+  "tags": [
+    {
+      "name": "简易版本"
+    },
+    {
+      "name": "简易版本/帖子模块"
+    },
+    {
+      "name": "简易版本/账户模块"
+    }
+  ],
+  "paths": {
+    "/usr/register": {
+      "post": {
+        "summary": "用户注册",
+        "x-apifox-folder": "简易版本/账户模块",
+        "x-apifox-status": "released",
+        "deprecated": false,
+        "description": "",
+        "tags": [
+          "简易版本/账户模块"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "username",
+                  "password"
+                ],
+                "x-apifox-orders": [
+                  "username",
+                  "password"
+                ],
+                "x-apifox-ignore-properties": []
+              },
+              "example": {
+                "username": "user123",
+                "password": "secretpassword"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "注册成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "x-apifox-orders": [],
+                      "properties": {},
+                      "x-apifox-ignore-properties": []
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "msg",
+                    "data"
+                  ],
+                  "x-apifox-orders": [
+                    "status",
+                    "msg",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": []
+                }
+              }
+            }
+          }
+        },
+        "x-run-in-apifox": "https://apifox.com/web/project/3458258/apis/api-119459152-run",
+        "security": []
+      }
+    },
+    "/usr/login": {
+      "post": {
+        "summary": "用户登录",
+        "x-apifox-folder": "简易版本/账户模块",
+        "x-apifox-status": "released",
+        "deprecated": false,
+        "description": "",
+        "tags": [
+          "简易版本/账户模块"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "username",
+                  "password"
+                ],
+                "x-apifox-orders": [
+                  "username",
+                  "password"
+                ],
+                "x-apifox-ignore-properties": []
+              },
+              "example": ""
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "登录成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "x-apifox-orders": [],
+                      "properties": {},
+                      "x-apifox-ignore-properties": []
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "msg",
+                    "data"
+                  ],
+                  "x-apifox-orders": [
+                    "status",
+                    "msg",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": []
+                }
+              }
+            }
+          }
+        },
+        "x-run-in-apifox": "https://apifox.com/web/project/3458258/apis/api-119459153-run",
+        "security": []
+      }
+    },
+    "/usr/changePassword": {
+      "put": {
+        "summary": "修改密码",
+        "x-apifox-folder": "简易版本/账户模块",
+        "x-apifox-status": "released",
+        "deprecated": false,
+        "description": "",
+        "tags": [
+          "简易版本/账户模块"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userId": {
+                    "type": "string"
+                  },
+                  "oldPassword": {
+                    "type": "string"
+                  },
+                  "newPassword": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "userId",
+                  "oldPassword",
+                  "newPassword"
+                ],
+                "x-apifox-orders": [
+                  "userId",
+                  "oldPassword",
+                  "newPassword"
+                ],
+                "x-apifox-ignore-properties": []
+              },
+              "example": ""
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "密码修改成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "x-apifox-orders": [],
+                      "properties": {},
+                      "x-apifox-ignore-properties": []
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "msg",
+                    "data"
+                  ],
+                  "x-apifox-orders": [
+                    "status",
+                    "msg",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": []
+                }
+              }
+            }
+          }
+        },
+        "x-run-in-apifox": "https://apifox.com/web/project/3458258/apis/api-119459154-run",
+        "security": []
+      }
+    },
+    "/usr/getUserInfo": {
+      "get": {
+        "summary": "获取个人信息",
+        "x-apifox-folder": "简易版本/账户模块",
+        "x-apifox-status": "released",
+        "deprecated": false,
+        "description": "",
+        "tags": [
+          "简易版本/账户模块"
+        ],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "description": "用户ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "获取成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "userId": {
+                          "type": "string"
+                        },
+                        "username": {
+                          "type": "string"
+                        },
+                        "age": {
+                          "type": "integer"
+                        },
+                        "gender": {
+                          "type": "string"
+                        },
+                        "hobbies": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "followers": {
+                          "type": "integer"
+                        },
+                        "following": {
+                          "type": "integer"
+                        },
+                        "avatar": {
+                          "type": "string"
+                        },
+                        "bio": {
+                          "type": "string"
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "userId",
+                        "username",
+                        "age",
+                        "gender",
+                        "hobbies",
+                        "followers",
+                        "following",
+                        "avatar",
+                        "bio"
+                      ],
+                      "x-apifox-ignore-properties": []
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "msg",
+                    "data"
+                  ],
+                  "x-apifox-orders": [
+                    "status",
+                    "msg",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": []
+                }
+              }
+            }
+          }
+        },
+        "x-run-in-apifox": "https://apifox.com/web/project/3458258/apis/api-119459155-run",
+        "security": []
+      }
+    },
+    "/article/post": {
+      "post": {
+        "summary": "发布帖子",
+        "x-apifox-folder": "简易版本/帖子模块",
+        "x-apifox-status": "released",
+        "deprecated": false,
+        "description": "",
+        "tags": [
+          "简易版本/帖子模块"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userId": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "content": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "userId",
+                  "title",
+                  "content"
+                ],
+                "x-apifox-orders": [
+                  "userId",
+                  "title",
+                  "content"
+                ],
+                "x-apifox-ignore-properties": []
+              },
+              "example": ""
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "帖子发布成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "x-apifox-orders": [],
+                      "properties": {},
+                      "x-apifox-ignore-properties": []
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "msg",
+                    "data"
+                  ],
+                  "x-apifox-orders": [
+                    "status",
+                    "msg",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": []
+                }
+              }
+            }
+          }
+        },
+        "x-run-in-apifox": "https://apifox.com/web/project/3458258/apis/api-119459156-run",
+        "security": []
+      }
+    },
+    "/article/getPosts": {
+      "get": {
+        "summary": "获取帖子列表",
+        "x-apifox-folder": "简易版本/帖子模块",
+        "x-apifox-status": "released",
+        "deprecated": false,
+        "description": "",
+        "tags": [
+          "简易版本/帖子模块"
+        ],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "description": "用户ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "搜索关键词",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "获取成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "content": {
+                            "type": "string"
+                          }
+                        },
+                        "x-apifox-orders": [
+                          "id",
+                          "title",
+                          "content"
+                        ],
+                        "x-apifox-ignore-properties": []
+                      }
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "msg",
+                    "data"
+                  ],
+                  "x-apifox-orders": [
+                    "status",
+                    "msg",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": []
+                }
+              }
+            }
+          }
+        },
+        "x-run-in-apifox": "https://apifox.com/web/project/3458258/apis/api-119459157-run",
+        "security": []
+      }
+    },
+    "/article/deletePost": {
+      "delete": {
+        "summary": "删除帖子",
+        "x-apifox-folder": "简易版本/帖子模块",
+        "x-apifox-status": "released",
+        "deprecated": false,
+        "description": "",
+        "tags": [
+          "简易版本/帖子模块"
+        ],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "description": "用户ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "postId",
+            "in": "query",
+            "description": "帖子ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "帖子删除成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "x-apifox-orders": [],
+                      "properties": {},
+                      "x-apifox-ignore-properties": []
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "msg",
+                    "data"
+                  ],
+                  "x-apifox-orders": [
+                    "status",
+                    "msg",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": []
+                }
+              }
+            }
+          }
+        },
+        "x-run-in-apifox": "https://apifox.com/web/project/3458258/apis/api-119459158-run",
+        "security": []
+      }
+    },
+    "/article/updatePost": {
+      "put": {
+        "summary": "修改帖子",
+        "x-apifox-folder": "简易版本/帖子模块",
+        "x-apifox-status": "released",
+        "deprecated": false,
+        "description": "",
+        "tags": [
+          "简易版本/帖子模块"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userId": {
+                    "type": "string"
+                  },
+                  "postId": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "content": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "userId",
+                  "postId",
+                  "title",
+                  "content"
+                ],
+                "x-apifox-orders": [
+                  "userId",
+                  "postId",
+                  "title",
+                  "content"
+                ],
+                "x-apifox-ignore-properties": []
+              },
+              "example": ""
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "帖子修改成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "x-apifox-orders": [],
+                      "properties": {},
+                      "x-apifox-ignore-properties": []
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "msg",
+                    "data"
+                  ],
+                  "x-apifox-orders": [
+                    "status",
+                    "msg",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": []
+                }
+              }
+            }
+          }
+        },
+        "x-run-in-apifox": "https://apifox.com/web/project/3458258/apis/api-119459159-run",
+        "security": []
+      }
+    },
+    "/article/like": {
+      "post": {
+        "summary": "点赞帖子",
+        "x-apifox-folder": "简易版本/帖子模块",
+        "x-apifox-status": "released",
+        "deprecated": false,
+        "description": "",
+        "tags": [
+          "简易版本/帖子模块"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userId": {
+                    "type": "string"
+                  },
+                  "postId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "userId",
+                  "postId"
+                ],
+                "x-apifox-orders": [
+                  "userId",
+                  "postId"
+                ],
+                "x-apifox-ignore-properties": []
+              },
+              "example": ""
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "点赞成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "x-apifox-orders": [],
+                      "properties": {},
+                      "x-apifox-ignore-properties": []
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "msg",
+                    "data"
+                  ],
+                  "x-apifox-orders": [
+                    "status",
+                    "msg",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": []
+                }
+              }
+            }
+          }
+        },
+        "x-run-in-apifox": "https://apifox.com/web/project/3458258/apis/api-119459160-run",
+        "security": []
+      }
+    },
+    "/article/comment": {
+      "post": {
+        "summary": "评论帖子",
+        "x-apifox-folder": "简易版本/帖子模块",
+        "x-apifox-status": "released",
+        "deprecated": false,
+        "description": "",
+        "tags": [
+          "简易版本/帖子模块"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userId": {
+                    "type": "string"
+                  },
+                  "postId": {
+                    "type": "string"
+                  },
+                  "content": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "userId",
+                  "postId",
+                  "content"
+                ],
+                "x-apifox-orders": [
+                  "userId",
+                  "postId",
+                  "content"
+                ],
+                "x-apifox-ignore-properties": []
+              },
+              "example": ""
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "评论成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "x-apifox-orders": [],
+                      "properties": {},
+                      "x-apifox-ignore-properties": []
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "msg",
+                    "data"
+                  ],
+                  "x-apifox-orders": [
+                    "status",
+                    "msg",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": []
+                }
+              }
+            }
+          }
+        },
+        "x-run-in-apifox": "https://apifox.com/web/project/3458258/apis/api-119459161-run",
+        "security": []
+      }
+    },
+    "/article/collect": {
+      "post": {
+        "summary": "收藏帖子",
+        "x-apifox-folder": "简易版本/帖子模块",
+        "x-apifox-status": "released",
+        "deprecated": false,
+        "description": "",
+        "tags": [
+          "简易版本/帖子模块"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userId": {
+                    "type": "string"
+                  },
+                  "postId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "userId",
+                  "postId"
+                ],
+                "x-apifox-orders": [
+                  "userId",
+                  "postId"
+                ],
+                "x-apifox-ignore-properties": []
+              },
+              "example": ""
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "收藏成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "x-apifox-orders": [],
+                      "properties": {},
+                      "x-apifox-ignore-properties": []
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "msg",
+                    "data"
+                  ],
+                  "x-apifox-orders": [
+                    "status",
+                    "msg",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": []
+                }
+              }
+            }
+          }
+        },
+        "x-run-in-apifox": "https://apifox.com/web/project/3458258/apis/api-119459162-run",
+        "security": []
+      }
+    }
+  },
+  "components": {
+    "schemas": {},
+    "securitySchemes": {}
+  },
+  "servers": []
+}

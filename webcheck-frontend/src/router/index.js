@@ -62,6 +62,16 @@ const routes = [
             path: "require",
             name: "SAnswerRequire",
             component: AnswerRequire
+          },
+          {
+            path: "paper",
+            name: "TestPaper",
+            component: () => import("../views/student/TestPaper.vue"),
+          },
+          {
+            path: "task",
+            name: "BigTask",
+            component: () => import("../views/student/BigTask.vue"),
           }
         ],
       },

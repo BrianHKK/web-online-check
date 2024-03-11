@@ -85,10 +85,10 @@
         where user_id = #{userId}
     </update>
 
-    <update id="updateUserName">
+    <update id="updateUsername">
         update users
         <set>
-            <if test="userName != null">userName = #{userName}</if>
+            username = #{username}
         </set>
         where user_id = #{userId}
     </update>
@@ -140,7 +140,7 @@
 
     <select id="getAllStudent"  resultType="com.hyy.webcheck.bean.user.User">
         select  user_id     as 'userId',
-        username    as 'userName'
+        username    as 'username'
         from users
         where type = 0
         <if test="semester !=null">

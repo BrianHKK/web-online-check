@@ -39,6 +39,24 @@
             <span>实验提交</span>
           </template>
         </el-menu-item>
+
+        <el-menu-item index="/stu/paper" :disabled="!this.paperFlag">
+          <template #title>
+            <el-icon>
+              <List />
+            </el-icon>
+            <span>试卷提交</span>
+          </template>
+        </el-menu-item>
+
+        <el-menu-item index="/stu/task" :disabled="!this.taskFlag">
+          <template #title>
+            <el-icon>
+              <List />
+            </el-icon>
+            <span>大作业提交</span>
+          </template>
+        </el-menu-item>
       </el-menu>
     </el-col>
     <el-col :span="21">
@@ -167,6 +185,7 @@ import { computed, reactive, watch } from "vue";
 import { Encrypt } from "@/utils/Encrypt";
 import { useRouter } from "vue-router";
 import { useStore } from "vuex";
+import instance from "@/api/instance/javaserver";
 
 export default {
   name: "StudentPanel",
@@ -175,6 +194,8 @@ export default {
       timer: null,
       dialogShaking: false,
       dialogVisible: false,
+      paperFlag: null,
+      taskFlag: null,
       dialogTips: [
         // {
         //   title: "div选择器的问题",
@@ -305,6 +326,12 @@ export default {
   //     }
   //   }
   // },
+  created() {
+    instance.get("/function/selectAll").then((res) => {
+      this.paperFlag = res.data[1].enable;
+      this.taskFlag = res.data[2].enable;
+    });
+  },
   mounted() {
     // eslint-disable-next-line no-undef
     try {
@@ -317,7 +344,7 @@ export default {
         nextBtnText: "下一步", // 下一步按钮标题
         prevBtnText: "上一步", // 上一步按钮标题
       });
-      // 定义步骤
+         // 定义步骤
       driver.defineSteps([
         {
           element: "#answer-item",
@@ -389,6 +416,12 @@ export default {
 };
 </script>
 <style scoped>
+.tac {
+  width: 100%;
+}
+.side-bar {
+  margin: -20px 0;
+}
 .container {
   width: 100%;
 }

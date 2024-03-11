@@ -27,7 +27,7 @@ public interface UserDao {
 
     int updateEmail(@Param("userId") String userId, @Param("email") String email);
 
-    int updateUserName(@Param("userId") String userId, @Param("userName") String userName);
+    int updateUsername(@Param("userId") String userId, @Param("username") String username);
 
     int updatePassword(@Param("userId") String userId, @Param("password") String oldPassword,
                        @Param("newPassword") String newPassword);

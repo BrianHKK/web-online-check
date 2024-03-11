@@ -135,8 +135,8 @@ public class UserService extends ServiceImpl<UserMapper, User> {
     }
 
 
-    public boolean updateUserName(String userId, String userName) {
-        return userDao.updateUserName(userId, userName) == 1;
+    public boolean updateUsername(String userId, String username) {
+        return userDao.updateUsername(userId, username) == 1;
     }
 
 

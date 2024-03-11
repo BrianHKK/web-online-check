@@ -94,6 +94,11 @@
         <el-form-item label="概述" prop="description">
           <el-input v-model="form.description" placeholder="概述"></el-input>
         </el-form-item>
+        <el-form-item label="是否启用" prop="enable">
+        <el-switch
+            v-model="form.enable"
+          ></el-switch>
+        </el-form-item>
       </el-form>
 
       <template #footer>

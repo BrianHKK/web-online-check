@@ -142,10 +142,13 @@ public class UserController {
     }
 
 
-    @ApiOperation(value = "更新用户名（废弃）")
+    @ApiOperation(value = "更新用户名")
     @PostMapping("/postName")
-    public String updateUserName(String userId, String userName) {
-        return userService.updateUserName(userId, userName) ? "OK" : "FAIL";
+    public Result<User> updateUsername(@RequestBody User user) {
+        String userId = user.getUserId();
+        String username = user.getUsername();
+        userService.updateUsername(userId, username);
+        return new Result<>(200, "操作成功", null);
     }
 
     @ApiOperation(value = "更新用户背景（废弃）")

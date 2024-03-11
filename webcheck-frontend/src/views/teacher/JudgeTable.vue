@@ -241,7 +241,7 @@ export default {
         // if (userId == "2021150083") {
         //   showFlag = true;
         // }
-        rowArr.unshift(this.csvData.users[i].userName);
+        rowArr.unshift(this.csvData.users[i].username);
         rowArr.unshift(userId);
 
         // console.log("rowArr before : ", rowArr);

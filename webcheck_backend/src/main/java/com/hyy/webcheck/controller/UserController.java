@@ -332,4 +332,27 @@ public class UserController {
         userService.updateById(user);
         return new Result<>(200, "操作成功", null);
     }
+
+    @GetMapping("/CheckUserId/{user_id}")
+    public Result<Boolean> CheckUserId(@PathVariable String user_id) {
+        QueryWrapper<User> queryWrapper = new QueryWrapper<User>();
+        queryWrapper.eq(StrUtil.isNotBlank(user_id), "user_id", user_id);
+        List<User> tasks = userService.list(queryWrapper);
+        if(tasks.isEmpty()) {
+            return new Result<>(200, "操作成功", false);
+        }
+        return new Result<>(200, "操作成功", true);
+    }
+
+    @GetMapping("/CheckUsername/{username}")
+    public Result<Boolean> CheckUsername(@PathVariable String username) {
+        QueryWrapper<User> queryWrapper = new QueryWrapper<User>();
+        queryWrapper.eq(StrUtil.isNotBlank(username), "username", username);
+        List<User> tasks = userService.list(queryWrapper);
+        if(tasks.isEmpty()) {
+            return new Result<>(200, "操作成功", false);
+        }
+        return new Result<>(200, "操作成功", true);
+    }
+
 }

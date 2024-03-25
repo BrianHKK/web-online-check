@@ -11,39 +11,52 @@
     </el-col>
     <h3>已提交列表</h3>
     <el-collapse class="submit-list" v-model="activeNames" accordion>
-      <el-collapse-item v-for="answer in scoreList" :key="answer.answerId" :title="answer.questionTitle"
-        :name="answer.answerId">
+      <el-collapse-item
+        v-for="answer in scoreList"
+        :key="answer.answerId"
+        :title="answer.questionTitle"
+        :name="answer.answerId"
+      >
         <el-form :inline="true">
           <!-- <el-form-item label="相似度:">
             <el-input class="form-span" v-loading="!similarity" v-model="similarity" disabled="disabled"></el-input>
           </el-form-item> -->
 
           <el-card :body-style="{ padding: '0px' }">
-
             <el-form-item>
-
               <el-form-item label="最近提交时间">
                 <span>{{ formatTime(answer.updateTime) }}</span>
               </el-form-item>
 
-              <el-button type="primary" @click="viewNormalEffect(answer.content)">查看效果</el-button>
+              <el-button
+                type="primary"
+                @click="viewNormalEffect(answer.content)"
+                >查看效果</el-button
+              >
             </el-form-item>
             <el-form-item>
-              <el-button type="primary" @click="viewCode(answer.content)">查看代码</el-button>
+              <el-button type="primary" @click="viewCode(answer.content)"
+                >查看代码</el-button
+              >
             </el-form-item>
 
-            <br>
+            <br />
             <!-- 提交信息 -->
             <el-form-item label="校验次数">
               <span>{{ answer.submitTimes }}</span>
             </el-form-item>
 
-
             <!-- 错误信息 -->
             <div class="err-box">
-              <el-tag class="mx-1" v-if="answer.errInfo == null">还未校验</el-tag>
+              <el-tag class="mx-1" v-if="answer.errInfo == null"
+                >还未校验</el-tag
+              >
               <div v-else>
-                <el-tag class="mx-1" v-if="formErrResult(answer.errInfo.content).length == 0" type="success">
+                <el-tag
+                  class="mx-1"
+                  v-if="formErrResult(answer.errInfo.content).length == 0"
+                  type="success"
+                >
                   校验完成
                 </el-tag>
                 <!-- 
@@ -52,12 +65,19 @@
                 有个叫深度选择器的
                 -->
                 <div v-else>
-                  <el-tag v-for="errin in formErrResult(answer.errInfo.content)" class="mx-1" type="danger" :key="errin">
+                  <el-tag
+                    v-for="errin in formErrResult(answer.errInfo.content)"
+                    class="mx-1"
+                    type="danger"
+                    :key="errin"
+                  >
                     {{ errin }}
                   </el-tag>
                 </div>
 
-                <p>校验更新时间： {{ formatTime(answer.errInfo.updateTime) }}</p>
+                <p>
+                  校验更新时间： {{ formatTime(answer.errInfo.updateTime) }}
+                </p>
               </div>
             </div>
 
@@ -79,10 +99,47 @@
         <div v-if="hiddenFlag == false">
           <el-form>
             <el-form-item label="提交内容">
-              <el-input type="textarea" v-bind="answer.content" disabled></el-input>
+              <el-input
+                type="textarea"
+                v-bind="answer.content"
+                disabled
+              ></el-input>
             </el-form-item>
           </el-form>
         </div>
+      </el-collapse-item>
+    </el-collapse>
+    <h3 style="text-align: left" v-if="this.taskFlag">大作业提交列表</h3>
+    <el-collapse
+      v-model="activeName"
+      accordion
+      class="submit-list"
+      v-if="this.taskFlag"
+    >
+      <el-collapse-item v-for="task in taskList" :key="task.id" :name="task.id">
+        <template v-slot:title>
+          <h4
+            style="
+              margin: 0;
+              white-space: pre-wrap;
+              font-size: 13px;
+              font-weight: 700;
+            "
+          >
+            {{ `复查提交历史记录` + task.submitTime }}
+          </h4>
+        </template>
+        <el-row> 提交时间：{{ task.releaseTime }} </el-row>
+        <el-row> 提交次数：{{ task.submitTime }} </el-row>
+        <el-row> 成绩：{{ task.score }} </el-row>
+        <el-row>
+          <el-button type="primary" @click="viewNormalEffect(task.content)"
+            >查看效果</el-button
+          >
+          <el-button type="primary" @click="viewCode(task.content)"
+            >查看代码</el-button
+          >
+        </el-row>
       </el-collapse-item>
     </el-collapse>
   </el-row>
@@ -93,7 +150,8 @@ import { MyFilter } from "@/utils/myFilter.js";
 // import { throwStatement } from "@babel/types";
 // import CompareCardVue from "../CompareCard.vue";
 import axios from "axios";
-import api from '@/api';
+import api from "@/api";
+import instance from "@/api/instance/javaserver";
 
 const studentAPI = api.student;
 
@@ -118,6 +176,8 @@ export default {
       hiddenFlag: true,
       targetDate: new Date("2022/11/29 17:00:00"),
       releaseTime: null,
+      taskFlag: null,
+      taskList: [],
     };
   },
   components: {
@@ -127,6 +187,15 @@ export default {
     account() {
       return this.$store.state.account;
     },
+  },
+  created() {
+    instance.get("/function/selectAll").then((res) => {
+      this.taskFlag = res.data[2].enable;
+    });
+    instance.get("/task/selectByUserId/" + this.account.userId).then((res) => {
+      this.taskList = res.data;
+      console.log(res.data);
+    });
   },
   mounted() {
     const timer = setInterval(() => {
@@ -215,16 +284,15 @@ export default {
     // 刷新提交的列表
     async refreshSubmitList() {
       if (this.account != null) {
-
         const params = {
           userId: this.account.userId,
           username: this.account.username,
-          password: this.account.password
+          password: this.account.password,
         };
 
         try {
           const { err, data } = await studentAPI.getScoreList(params);
-          console.log(data)
+          console.log(data);
           if (data) {
             if (data.status === 200) {
               this.scoreList = data.data.answerList;
@@ -232,23 +300,23 @@ export default {
             } else {
               console.error("获取提交列表失败", data);
               this.$message({
-                type: 'error',
-                message: '获取提交列表失败',
-              })
+                type: "error",
+                message: "获取提交列表失败",
+              });
             }
           } else if (err) {
             console.error("获取分数列表失败", err);
             this.$message({
-              type: 'error',
-              message: '获取提交列表失败',
-            })
+              type: "error",
+              message: "获取提交列表失败",
+            });
           }
         } catch (error) {
           console.error("发生了错误", error);
           this.$message({
-            type: 'error',
-            message: '请求失败，请稍后再试',
-          })
+            type: "error",
+            message: "请求失败，请稍后再试",
+          });
         }
         // @TODO end
       } else {
@@ -349,7 +417,7 @@ export default {
   },
   watch: {
     scoreList: {
-      handler() { },
+      handler() {},
       deep: true,
     },
   },
@@ -417,11 +485,13 @@ h3 {
   //   // margin-right: 0.25rem;
   // }
   .mx-1 //.tag ::v-deep .mx-1
-
-    {
+  {
     margin-left: 0.25em;
     margin-right: 0.25em;
     margin-bottom: 0.25em;
   }
+}
+.el-collapse-item__header {
+  font-size: 18px;
 }
 </style>

@@ -57,6 +57,7 @@
 
 <script>
 import axios from "axios";
+import instance from "@/api/instance/javaserver";
 export default {
   name: "WebLogin",
   data() {
@@ -86,6 +87,7 @@ export default {
         userId: "",
         password: "",
         confirmPassword: "",
+        registerFlag: null,
       },
       /* 判断：如果用户没有输入用户名，提示“请输入账号”
         判断：如果用户没有输入密码，提示“请输入密码”用于表单验证 */
@@ -102,8 +104,13 @@ export default {
       },
     };
   },
-  mounted() {
-
+  created() {
+    instance.get("/function/selectAll").then((res) => {
+      this.registerFlag = res.data[0].enable;
+      if(this.registerFlag === false) {
+        this.$router.push('/403')
+      }
+    });
   },
   methods: {
     handleRegister() {

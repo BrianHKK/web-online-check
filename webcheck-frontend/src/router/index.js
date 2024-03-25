@@ -64,14 +64,9 @@ const routes = [
             component: AnswerRequire
           },
           {
-            path: "paper",
-            name: "TestPaper",
-            component: () => import("../views/student/TestPaper.vue"),
-          },
-          {
             path: "task",
-            name: "BigTask",
-            component: () => import("../views/student/BigTask.vue"),
+            name: "BigTaskStudent",
+            component: () => import("../views/student/BigTaskStudent.vue"),
           }
         ],
       },
@@ -141,6 +136,36 @@ const routes = [
             name: "UserSetting",
             component: () => import("../views/teacher/UserSetting.vue"),
           },
+          {
+            path: "task",
+            name: "BigTaskTeacher",
+            component: () => import("../views/teacher/BigTaskTeacher.vue"),
+          },
+          {
+            path: "taskDetail",
+            name: "TaskDetail",
+            component: () => import("../views/teacher/TaskDetail.vue"),
+          },
+          {
+            path: "paper",
+            name: "TestPaperTeacher",
+            component: () => import("../views/teacher/TestPaperTeacher.vue"),
+          },
+          {
+            path: "scan",
+            name: "TestPaperScan",
+            component: () => import("../views/teacher/TestPaperScan.vue"),
+          },
+          {
+            path: "paperAnswer",
+            name: "TestPaperAnswer",
+            component: () => import("../views/teacher/TestPaperAnswer.vue"),
+          },
+          {
+            path: "paperAnswerSetting",
+            name: "TestPaperAnswerSetting",
+            component: () => import("../views/teacher/TestPaperAnswerSetting.vue"),
+          },
         ],
       },
       {
@@ -153,12 +178,6 @@ const routes = [
         name: "NotAccessPage",
         meta: { name: '无权访问' },
         component: () => import("../views/NotAccessPage.vue"),
-      },
-      {
-        path: "/404",
-        name: "NotFoundPage",
-        meta: { name: '无法访问' },
-        component: () => import("../views/NotFoundPage.vue"),
       },
     ],
   },

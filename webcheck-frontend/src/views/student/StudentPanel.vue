@@ -40,19 +40,10 @@
           </template>
         </el-menu-item>
 
-        <el-menu-item index="/stu/paper" :disabled="!this.paperFlag">
-          <template #title>
-            <el-icon>
-              <List />
-            </el-icon>
-            <span>试卷提交</span>
-          </template>
-        </el-menu-item>
-
         <el-menu-item index="/stu/task" :disabled="!this.taskFlag">
           <template #title>
             <el-icon>
-              <List />
+              <DocumentCopy />
             </el-icon>
             <span>大作业提交</span>
           </template>
@@ -194,7 +185,7 @@ export default {
       timer: null,
       dialogShaking: false,
       dialogVisible: false,
-      paperFlag: null,
+      // paperFlag: null,
       taskFlag: null,
       dialogTips: [
         // {
@@ -328,8 +319,8 @@ export default {
   // },
   created() {
     instance.get("/function/selectAll").then((res) => {
-      this.paperFlag = res.data[1].enable;
-      this.taskFlag = res.data[2].enable;
+      // this.paperFlag = res.data[1].enable;
+      this.taskFlag = res.data[1].enable;
     });
   },
   mounted() {

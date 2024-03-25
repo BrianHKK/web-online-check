@@ -76,7 +76,7 @@ public class FunctionController {
     public Result<Page<Function>> selectByPage(@RequestParam Integer pageNum,
                                @RequestParam Integer pageSize,
                                @RequestParam String name) {
-        QueryWrapper<Function> queryWrapper = new QueryWrapper<Function>().orderByDesc("id");
+        QueryWrapper<Function> queryWrapper = new QueryWrapper<Function>();
         queryWrapper.like(StrUtil.isNotBlank(name), "name", name);
         // select * from function where topic like '%#{name}%'
         Page<Function> page = functionService.page(new Page<>(pageNum, pageSize), queryWrapper);

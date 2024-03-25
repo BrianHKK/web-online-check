@@ -40,12 +40,12 @@
           </el-icon>
           <template #title>校验代码编辑</template>
         </el-menu-item>
-        <el-sub-menu index="">
+        <el-sub-menu index="1">
           <template #title>
             <el-icon>
-              <EditPen />
+              <Coin />
             </el-icon>
-            随堂测试
+            随堂题库
           </template>
           <el-menu-item index="quiz-setting">题目管理</el-menu-item>
           <el-menu-item index="tag-setting">标签管理</el-menu-item>
@@ -61,6 +61,23 @@
             <User />
           </el-icon>
           <template #title>用户管理</template>
+        </el-menu-item>
+        <el-sub-menu index="2">
+          <template #title>
+            <el-icon>
+              <EditPen />
+            </el-icon>
+            随堂测试
+          </template>
+          <el-menu-item index="paperAnswer">试卷管理</el-menu-item>
+          <el-menu-item index="scan">纸卷识别</el-menu-item>
+          <el-menu-item index="paper">成绩数据</el-menu-item>
+        </el-sub-menu>
+        <el-menu-item index="task">
+          <el-icon>
+            <DocumentCopy />
+          </el-icon>
+          <template #title>大作业</template>
         </el-menu-item>
       </el-menu>
     </el-col>

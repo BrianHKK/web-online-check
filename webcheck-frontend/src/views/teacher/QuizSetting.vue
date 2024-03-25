@@ -149,7 +149,7 @@
       </el-pagination>
     </div>
 
-    <el-dialog title="题目内容" v-model="fromVisible" width="50%">
+    <el-dialog title="题目内容" v-model="formVisible" width="50%">
       <el-form
         :model="form"
         label-width="80px"
@@ -187,7 +187,7 @@
       </el-form>
 
       <template #footer>
-        <el-button @click="fromVisible = false">取消</el-button>
+        <el-button @click="formVisible = false">取消</el-button>
         <el-button type="primary" @click="save">确定</el-button>
       </template>
     </el-dialog>
@@ -208,7 +208,7 @@ export default {
       type: [],
       form: {},
       ids: [],
-      fromVisible: false,
+      formVisible: false,
       tags: [],
       opt: [
         {
@@ -242,13 +242,13 @@ export default {
     handleAdd() {
       // 新增数据
       this.form = {}; // 新增数据的时候清空数据
-      this.fromVisible = true; // 打开弹窗
+      this.formVisible = true; // 打开弹窗
     },
     handleEdit(row) {
       // 编辑数据
       this.form = JSON.parse(JSON.stringify(row)); // 给form对象赋值注意要深拷贝数据
       this.form.type = this.form.type.split(",");
-      this.fromVisible = true; // 打开弹窗
+      this.formVisible = true; // 打开弹窗
     },
     save() {
       // 保存按钮触发的逻辑  它会触发新增或者更新
@@ -265,7 +265,7 @@ export default {
               // 表示成功保存
               this.$message.success("保存成功");
               this.load(1);
-              this.fromVisible = false;
+              this.formVisible = false;
             } else {
               this.$message.error(res.message); // 弹出错误的信息
             }

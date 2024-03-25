@@ -4,7 +4,7 @@
       <el-input
         style="width: 200px"
         placeholder="查询功能"
-        v-model="topic"
+        v-model="name"
         @keyup.enter="load(1)"
       ></el-input>
       <el-button type="primary" style="margin-left: 10px" @click="load(1)"
@@ -19,7 +19,7 @@
     <el-table
       :data="tableData"
       stripe
-      :header-cell-style="{ backgroundColor: 'aliceblue', color: '#666' }"
+      :header-cell-style="{ backgroundColor: '#FFF7E8', color: '#666' }"
       @selection-change="handleSelectionChange"
     >
       <el-table-column
@@ -215,8 +215,7 @@ export default {
         .catch(() => {});
     },
     reset() {
-      this.topic = "";
-      this.type = [];
+      this.name = "";
       this.load();
     },
     load(pageNum) {

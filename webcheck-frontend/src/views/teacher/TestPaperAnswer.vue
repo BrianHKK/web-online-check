@@ -105,8 +105,7 @@
         </el-form-item>
         <el-form-item label="试卷">
           <el-upload
-            :action="'http://localhost:5520/file/upload'"
-
+            :action="baseURL + '/file/upload'"
             v-model:file-list="fileList"
             list-type="picture"
             :on-success="handleAvatarSuccess"
@@ -142,10 +141,12 @@ export default {
       rules: {
         name: [{ required: true, message: "请输入名字", trigger: "blur" }],
       },
+      baseURL: ""
     };
   },
   created() {
     this.load();
+    this.baseURL = instance.defaults.baseURL;
   },
   methods: {
     handleAdd() {
@@ -234,7 +235,7 @@ export default {
         .catch(() => {});
     },
     reset() {
-      this.name = "";
+      this.semester = "";
       this.load();
     },
     load(pageNum) {

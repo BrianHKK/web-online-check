@@ -31,7 +31,7 @@
         >批量导出</el-button
       >
       <el-upload
-        action="http://localhost:5520/user/import"
+        :action="baseURL + '/user/import'"
         :headers="{}"
         :on-success="handleImport"
         style="display: inline-block; margin-left: 10px"
@@ -93,7 +93,11 @@
           <el-button size="mini" type="danger" plain @click="del(scope.row.id)"
             >删除</el-button
           >
-          <el-button size="mini" type="warning" plain @click="resetPassword(scope.row.id, scope.row.username)"
+          <el-button
+            size="mini"
+            type="warning"
+            plain
+            @click="resetPassword(scope.row.id, scope.row.username)"
             >重置密码</el-button
           >
         </template>
@@ -166,24 +170,22 @@ export default {
       form: {},
       ids: [],
       formVisible: false,
+      baseURL: "",
       opt: [
         {
           value: null,
           label: null,
         },
       ],
-
       rules: {
-        userId: [
-          { required: true, message: "请输入用户ID", trigger: "blur" },
-        ],
-        username: [
-          { required: true, message: "请输入名字", trigger: "blur" },
-        ],
+        userId: [{ required: true, message: "请输入用户ID", trigger: "blur" }],
+        username: [{ required: true, message: "请输入名字", trigger: "blur" }],
       },
     };
   },
   created() {
+    this.baseURL = instance.defaults.baseURL;
+    console.log(this.baseURL)
     this.load();
   },
   methods: {
@@ -268,7 +270,7 @@ export default {
         })
         .catch(() => {});
     },
-    resetPassword(id ,name) {
+    resetPassword(id, name) {
       this.$confirm("您确定要为 " + name + " 重置密码吗？", "确认重置", {
         type: "warning",
         confirmButtonText: "确定",
@@ -332,7 +334,8 @@ export default {
       // 批量导出数据
       if (!this.ids.length) {
         window.open(
-          "http://localhost:5520/user/export?&user_id=" +
+          this.baseURL +
+            "/user/export?&user_id=" +
             this.user_id +
             "&username=" +
             this.username +
@@ -342,7 +345,7 @@ export default {
       } else {
         // [1,2,3] => '1,2,3'
         let idStr = this.ids.join(",");
-        window.open("http://localhost:5520/user/export?&ids=" + idStr);
+        window.open(this.baseURL + "/user/export?&ids=" + idStr);
       }
     },
   },

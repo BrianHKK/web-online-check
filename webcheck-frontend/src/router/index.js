@@ -28,8 +28,6 @@ const ImgList = () => import("@/views/student/ImgList");
 // 通用组件
 const AnswerRequire = () => import("@/components/AnswerRequire");
 
-const Test = () => import("@/views/TestPage.vue");
-
 const routes = [
   {
     path: "/",
@@ -167,11 +165,6 @@ const routes = [
             component: () => import("../views/teacher/TestPaperAnswerSetting.vue"),
           },
         ],
-      },
-      {
-        path: "/test",
-        name: "test",
-        component: Test,
       },
       {
         path: "/403",

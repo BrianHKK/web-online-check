@@ -84,11 +84,15 @@ public class PaperController {
     public Result<Page<Paper>> selectByPage(@RequestParam Integer pageNum,
                                            @RequestParam Integer pageSize,
                                            @RequestParam String user_id,
-                                           @RequestParam String username) {
+                                           @RequestParam String username,
+                                           @RequestParam String semester,
+                                           @RequestParam String description) {
         QueryWrapper<Paper> queryWrapper = new QueryWrapper<Paper>().orderByDesc("id");
         queryWrapper.like(StrUtil.isNotBlank(user_id), "user_id", user_id);
         queryWrapper.like(StrUtil.isNotBlank(username), "username", username);
-        // select * from taper where topic like '%#{name}%'
+        queryWrapper.like(StrUtil.isNotBlank(semester), "semester", semester);
+        queryWrapper.like(StrUtil.isNotBlank(description), "description", description);
+
         Page<Paper> page = paperService.page(new Page<>(pageNum, pageSize), queryWrapper);
         return new Result<>(200, "操作成功", page);
     }
@@ -96,6 +100,8 @@ public class PaperController {
     @GetMapping("/export")
     public void exportData(@RequestParam(required = false) String user_id,
                            @RequestParam(required = false) String username,
+                           @RequestParam(required = false) String semester,
+                           @RequestParam(required = false) String description,
                            @RequestParam(required = false) String ids,  //   1,2,3,4,5
                            HttpServletResponse response) throws IOException {
         ExcelWriter writer = ExcelUtil.getWriter(true);
@@ -109,6 +115,8 @@ public class PaperController {
             // 第一种全部导出或者条件导出
             queryWrapper.like(StrUtil.isNotBlank(user_id), "user_id", user_id);
             queryWrapper.like(StrUtil.isNotBlank(username), "username", username);
+            queryWrapper.like(StrUtil.isNotBlank(semester), "semester", semester);
+            queryWrapper.like(StrUtil.isNotBlank(description), "description", description);
         }
         list = paperService.list(queryWrapper);   // 查询出当前User表的所有数据
         writer.write(list, true);

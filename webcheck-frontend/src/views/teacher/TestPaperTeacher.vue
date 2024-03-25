@@ -2,15 +2,27 @@
   <div>
     <div>
       <el-input
-        style="width: 200px"
+        style="width: 150px"
         placeholder="查询用户ID"
         v-model="user_id"
         @keyup.enter="load(1)"
       ></el-input>
       <el-input
-        style="margin: 0 0 0 5px; width: 200px"
+        style="margin: 0 0 0 5px; width: 150px"
         placeholder="查询名字"
         v-model="username"
+        @keyup.enter="load(1)"
+      ></el-input>
+      <el-input
+        style="margin: 0 0 0 5px; width: 150px"
+        placeholder="查询学期"
+        v-model="semester"
+        @keyup.enter="load(1)"
+      ></el-input>
+      <el-input
+        style="margin: 0 0 0 5px; width: 150px"
+        placeholder="查询概述"
+        v-model="description"
         @keyup.enter="load(1)"
       ></el-input>
       <el-button type="primary" style="margin-left: 10px" @click="load(1)"
@@ -181,6 +193,8 @@ export default {
       total: 0,
       user_id: "",
       username: "",
+      semester: "",
+      description: "",
       form: {},
       ids: [],
       formVisible: false,
@@ -273,6 +287,9 @@ export default {
     },
     reset() {
       this.user_id = "";
+      this.username = "";
+      this.semester = "";
+      this.description = "";
       this.load();
     },
     load(pageNum) {
@@ -285,6 +302,8 @@ export default {
             pageSize: this.pageSize,
             user_id: this.user_id,
             username: this.username,
+            semester: this.semester,
+            description: this.description,
           },
         })
         .then((res) => {
@@ -303,7 +322,8 @@ export default {
       // 批量导出数据
       if (!this.ids.length) {
         window.open(
-          "http://localhost:5520/paper/export?&user_id=" +
+          instance.defaults.baseURL +
+            "/paper/export?&user_id=" +
             this.user_id +
             "&username=" +
             this.username +
@@ -313,7 +333,7 @@ export default {
       } else {
         // [1,2,3] => '1,2,3'
         let idStr = this.ids.join(",");
-        window.open("http://localhost:5520/paper/export?&ids=" + idStr);
+        window.open(instance.defaults.baseURL + "/paper/export?&ids=" + idStr);
       }
     },
   },

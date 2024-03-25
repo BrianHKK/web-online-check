@@ -1,7 +1,7 @@
 <template>
   <div style="display: flex; align-items: center">
     <el-upload
-      :action="'http://localhost:5520/file/upload'"
+      :action="baseURL + '/file/upload'"
       v-model:file-list="fileList"
       list-type="text"
       :on-success="handlePictureSuccess"
@@ -160,6 +160,7 @@ export default {
       character: [[]], // 扫描字母
       accuracy: [[]],
       count: 0,
+      baseURL: "",
       rules: {
         // 动态生成校验规则
         userId_arr: () => [{ validator: this.validateUserId, trigger: "blur" }],
@@ -184,6 +185,7 @@ export default {
     };
   },
   created() {
+    this.baseURL = instance.defaults.baseURL;
     // 获取答案
     instance.get("/paperAnswer/selectById/1").then((res) => {
       let answerStr = res.data.answer; // ABC

@@ -1,7 +1,7 @@
 <template>
   <div style="display: flex; align-items: center">
     <el-upload
-      :action="'http://localhost:5520/file/upload'"
+      :action="baseURL + '/file/upload'"
       v-model:file-list="fileList"
       list-type="text"
       :on-success="handlePictureSuccess"
@@ -147,6 +147,7 @@ export default {
       username_index: null,
       answer: [], // 答案
       character: [], // 扫描字母
+      baseURL: "",
       accuracy: [],
       rules: {
         userId: [{ validator: this.validateUserId, trigger: "blur" }],
@@ -166,6 +167,7 @@ export default {
     };
   },
   created() {
+    this.baseURL = instance.defaults.baseURL;
     // 获取答案
     instance.get("/paperAnswer/selectById/1").then((res) => {
       let answerStr = res.data.answer; // ABC
@@ -230,7 +232,7 @@ export default {
           if (res.status == 200) {
             this.$message.success("识别完成");
             this.form.result =
-              instance.defaults.baseURL +
+              this.baseURL +
               "/file/download/" +
               res.data[0].response;
             // 遍歷數組

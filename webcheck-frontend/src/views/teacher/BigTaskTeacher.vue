@@ -83,7 +83,11 @@
           <el-button size="mini" type="danger" plain @click="del(scope.row.id)"
             >删除</el-button
           >
-          <el-button size="mini" type="warning" plain @click="$router.push('/teacher/taskDetail?id=' + scope.row.id)"
+          <el-button
+            size="mini"
+            type="warning"
+            plain
+            @click="$router.push('/teacher/taskDetail?id=' + scope.row.id)"
             >查看详情</el-button
           >
         </template>
@@ -112,19 +116,36 @@
         ref="formRef"
       >
         <el-form-item label="用户ID" prop="userId">
-          <el-input v-model="form.userId" placeholder="用户ID" disabled></el-input>
+          <el-input
+            v-model="form.userId"
+            placeholder="用户ID"
+            disabled
+          ></el-input>
         </el-form-item>
         <el-form-item label="名字" prop="username">
-          <el-input v-model="form.username" placeholder="名字" disabled></el-input>
+          <el-input
+            v-model="form.username"
+            placeholder="名字"
+            disabled
+          ></el-input>
         </el-form-item>
         <el-form-item label="提交时间" prop="releaseTime">
-          <el-input v-model="form.releaseTime" placeholder="提交时间" disabled></el-input>
+          <el-input
+            v-model="form.releaseTime"
+            placeholder="提交时间"
+            disabled
+          ></el-input>
         </el-form-item>
         <el-form-item label="成绩" prop="score">
           <el-input v-model="form.score" placeholder="成绩"></el-input>
         </el-form-item>
         <el-form-item label="评论" prop="comment">
-          <el-input v-model="form.comment" placeholder="评论" type="textarea" rows="5"></el-input>
+          <el-input
+            v-model="form.comment"
+            placeholder="评论"
+            type="textarea"
+            rows="5"
+          ></el-input>
         </el-form-item>
       </el-form>
 
@@ -269,7 +290,8 @@ export default {
       // 批量导出数据
       if (!this.ids.length) {
         window.open(
-          "http://localhost:5520/task/export?&user_id=" +
+          instance.defaults.baseURL +
+            "/task/export?&user_id=" +
             this.user_id +
             "&username=" +
             this.username +
@@ -279,7 +301,7 @@ export default {
       } else {
         // [1,2,3] => '1,2,3'
         let idStr = this.ids.join(",");
-        window.open("http://localhost:5520/task/export?&ids=" + idStr);
+        window.open(instance.defaults.baseURL + "/task/export?&ids=" + idStr);
       }
     },
   },

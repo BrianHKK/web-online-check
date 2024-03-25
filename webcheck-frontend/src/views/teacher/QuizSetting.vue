@@ -33,7 +33,7 @@
         >批量导出</el-button
       >
       <el-upload
-        action="http://localhost:5520/quiz/import"
+        :action="baseURL + '/quiz/import'"
         :headers="{}"
         :on-success="handleImport"
         style="display: inline-block; margin-left: 10px"
@@ -65,7 +65,13 @@
         width="650"
         align="center"
       ></el-table-column>
-      <el-table-column prop="type" label="题目类型" align="center" width="250" style="display: flex">
+      <el-table-column
+        prop="type"
+        label="题目类型"
+        align="center"
+        width="250"
+        style="display: flex"
+      >
         <template v-slot="scope">
           <span v-for="item in tags" :key="item.value">
             <el-tag
@@ -210,6 +216,7 @@ export default {
       ids: [],
       formVisible: false,
       tags: [],
+      baseURL: "",
       opt: [
         {
           value: null,
@@ -225,6 +232,7 @@ export default {
     };
   },
   created() {
+    this.baseURL = instance.defaults.baseURL;
     this.load();
     instance.get("/tag/selectAll").then((res) => {
       this.tags = res.data;
@@ -367,7 +375,8 @@ export default {
       if (!this.ids.length) {
         let types = this.type.join(",");
         window.open(
-          "http://localhost:5520/quiz/export?&topic=" +
+          instance.defaults.baseURL +
+            "/quiz/export?&topic=" +
             this.topic +
             "&type=" +
             types
@@ -375,7 +384,7 @@ export default {
       } else {
         // [1,2,3] => '1,2,3'
         let idStr = this.ids.join(",");
-        window.open("http://localhost:5520/quiz/export?&ids=" + idStr);
+        window.open(instance.defaults.baseURL + "/quiz/export?&ids=" + idStr);
       }
     },
   },
@@ -387,6 +396,6 @@ export default {
   max-width: 300px !important;
 }
 .el-table .cell {
-  white-space: pre-wrap;   /*文本换行*/
+  white-space: pre-wrap; /*文本换行*/
 }
 </style>

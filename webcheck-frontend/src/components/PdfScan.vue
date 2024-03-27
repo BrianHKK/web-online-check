@@ -39,7 +39,9 @@
     <el-row style="display: flex; align-items: center">
       <h3>详细结果</h3>
       <el-tooltip placement="top">
-        <template #content>结果格式为“文字 | 置信度”<br />成绩会在内容变更后自动生成</template>
+        <template #content
+          >结果格式为“文字 | 置信度”<br />成绩会在内容变更后自动生成</template
+        >
         <el-icon
           ><QuestionFilled
             style="width: 1.2em; height: 1.2em; margin-left: 4px"
@@ -65,6 +67,7 @@
               v-model="form.userId_arr[index - 1]"
               placeholder="用户ID"
               style="width: 160px"
+              :class="{ 'green-border': isValidUserId[index - 1] }"
             ></el-input>
             <el-form-item :label="null" prop="a">
               <el-input
@@ -85,6 +88,7 @@
               v-model="form.username_arr[index - 1]"
               placeholder="名字"
               style="width: 160px"
+              :class="{ 'green-border': isValidUsername[index - 1] }"
             ></el-input>
             <el-form-item :label="null" prop="a">
               <el-input
@@ -95,10 +99,7 @@
             </el-form-item>
           </el-form-item>
         </el-row>
-        <el-form-item
-          label="成绩"
-          :prop="`score_arr.${index - 1}`"
-        >
+        <el-form-item label="成绩" :prop="`score_arr.${index - 1}`">
           <el-input
             v-model="form.score_arr[index - 1]"
             placeholder="成绩"
@@ -119,6 +120,7 @@
             :placeholder="`第${j}题`"
             style="width: 75px"
             @change="check(index - 1)"
+            :class="{ 'green-border': isValidInput[index - 1][j] }"
           ></el-input>
           <el-form-item :label="null" prop="a">
             <el-input
@@ -161,10 +163,15 @@ export default {
       accuracy: [[]],
       count: 0,
       baseURL: "",
+      isValidUserId: [],
+      isValidUsername: [],
+      isValidInput: [[]],
       rules: {
         // 动态生成校验规则
         userId_arr: () => [{ validator: this.validateUserId, trigger: "blur" }],
-        username_arr: () => [{ validator: this.validateUsername, trigger: "blur" }],
+        username_arr: () => [
+          { validator: this.validateUsername, trigger: "blur" },
+        ],
         // score_arr: function () {
         //   return [
         //     {
@@ -193,6 +200,10 @@ export default {
         this.answer[i + 1] = answerStr[i]; // {1: A, 2: B, 3: C}
       }
     });
+    this.isValidInput = [];
+    for (let i = 0; i < 30; i++) {
+      this.isValidInput[i] = []; // 初始化内部数组
+    }
   },
   methods: {
     getInputClass(index, j) {
@@ -210,15 +221,19 @@ export default {
         this.form.correct = this.form.correct_arr[index];
         this.form.wrong = this.form.wrong_arr[index];
         this.form.semester = "202402";
-        this.form.description = "第一次随堂测试";    
+        this.form.description = "第一次随堂测试";
+        // 重置answer，否则answer会一直接下去
         this.form.answer = "";
-        for(let i = 1; i < this.form.q[index].length; i++) {
-          if(this.form.q[index][i] === undefined || this.form.q[index][i] === "") {
+        for (let i = 1; i < this.form.q[index].length; i++) {
+          if (
+            this.form.q[index][i] === undefined ||
+            this.form.q[index][i] === ""
+          ) {
             this.form.answer += " ";
           } else {
             this.form.answer += this.form.q[index][i];
           }
-        } 
+        }
         if (valid) {
           instance({
             url: "/paper/add",
@@ -231,8 +246,6 @@ export default {
             } else {
               this.$message.error(res.message); // 弹出错误的信息
             }
-            // 重置answer，否则answer会一直接下去
-            this.form.answer = "";
           });
         }
       });
@@ -258,6 +271,12 @@ export default {
       };
       this.userId_index = [];
       this.username_index = [];
+      this.isValidUserId = [];
+      this.isValidUsername = [];
+      this.isValidInput = [];
+      for (let i = 0; i < 30; i++) {
+        this.isValidInput[i] = []; // 初始化内部数组
+      }
       this.character = [[]];
       this.accuracy = [[]];
       this.count = 0;
@@ -389,34 +408,55 @@ export default {
           wrong_arr[k++] = i;
         }
       }
-      this.form.correct_arr[index] = correct_arr.join(',');
-      this.form.wrong_arr[index] = wrong_arr.join(',');
+      this.form.correct_arr[index] = correct_arr.join(",");
+      this.form.wrong_arr[index] = wrong_arr.join(",");
       this.form.score_arr[index] = correctNum + "/30"; // 返回成绩
     },
     validateInput(rule, value, callback) {
+      const match = rule.field.match(/q\.(\d+)\.(\d+)/);
+      let index1, index2;
+      if (match) {
+        index1 = match[1]; // 提取第一个数字部分
+        index2 = match[2]; // 提取第二个数字部分
+      }
+      this.isValidInput[index1][index2] = false;
       // 如果输入值不是 A、B、C 或 D，则触发错误消息
       if (!/^[A-D]$/.test(value) && value) {
+        this.isValidInput[index1][index2] = false;
         callback(new Error("请输入 A、B、C、D 或留空"));
       } else {
+        if (value) {
+          this.isValidInput[index1][index2] = true;
+        }
         callback(); // 通过验证
       }
     },
     validateUserId(rule, value, callback) {
+      const match = rule.field.match(/\.(\d+)/);
+      let index;
+      if (match) {
+        index = match[1];
+      }
       if (!value) {
+        this.isValidUserId[index] = false;
         callback(new Error("请输入学号"));
         return;
       }
-      if(!this.isNumericString(value)) {
+      if (!this.isNumericString(value)) {
+        this.isValidUserId[index] = false;
         callback(new Error("此学号不存在"));
         return;
       }
       let flag = null;
+      this.isValidUserId[index] = false;
       instance.get("/user/CheckUserId/" + value).then((res) => {
         if (res.status == 200) {
           flag = res.data;
           if (flag === false) {
+            this.isValidUserId[index] = false;
             callback(new Error("此学号不存在"));
           } else {
+            this.isValidUserId[index] = true;
             callback(); // 通过验证
           }
         } else {
@@ -425,21 +465,31 @@ export default {
       });
     },
     validateUsername(rule, value, callback) {
+      const match = rule.field.match(/\.(\d+)/);
+      let index;
+      if (match) {
+        index = match[1];
+      }
       if (!value) {
+        this.isValidUsername[index] = false;
         callback(new Error("请输入姓名"));
         return;
       }
-      if(value.includes('/')) {
+      if (value.includes("/")) {
+        this.isValidUsername[index] = false;
         callback(new Error("此姓名不存在"));
         return;
       }
       let flag = null;
+      this.isValidUsername[index] = false;
       instance.get("/user/CheckUsername/" + value).then((res) => {
         if (res.status == 200) {
           flag = res.data;
           if (flag === false) {
+            this.isValidUsername[index] = false;
             callback(new Error("此姓名不存在"));
           } else {
+            this.isValidUsername[index] = true;
             callback(); // 通过验证
           }
         } else {
@@ -495,5 +545,11 @@ export default {
   :deep .el-input .el-input__inner {
     color: red;
   }
+}
+</style>
+
+<style>
+.green-border .el-input__inner {
+  border-color: green !important;
 }
 </style>

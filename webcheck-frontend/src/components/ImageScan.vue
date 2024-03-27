@@ -50,7 +50,9 @@
   <el-row style="display: flex; align-items: center">
     <h3>详细结果</h3>
     <el-tooltip placement="top">
-      <template #content>结果格式为“文字 | 置信度”<br />成绩会在内容变更后自动生成</template>
+      <template #content
+        >结果格式为“文字 | 置信度”<br />成绩会在内容变更后自动生成</template
+      >
       <el-icon
         ><QuestionFilled style="width: 1.2em; height: 1.2em; margin-left: 4px"
       /></el-icon>
@@ -71,6 +73,7 @@
             v-model="form.userId"
             placeholder="学号"
             style="width: 160px"
+            :class="{ 'green-border': isValidUserId }"
           ></el-input>
           <el-form-item :label="null" prop="a">
             <el-input
@@ -87,6 +90,7 @@
             v-model="form.username"
             placeholder="名字"
             style="width: 160px"
+            :class="{ 'green-border': isValidUsername }"
           ></el-input>
           <el-form-item :label="null" prop="a">
             <el-input
@@ -115,6 +119,7 @@
           :placeholder="`第${index}题`"
           style="width: 75px"
           @change="check()"
+          :class="{ 'green-border': isValidInput[index] }"
         ></el-input>
         <el-form-item :label="null" prop="a">
           <el-input
@@ -149,6 +154,7 @@ export default {
       character: [], // 扫描字母
       baseURL: "",
       accuracy: [],
+      isValidInput: [],
       rules: {
         userId: [{ validator: this.validateUserId, trigger: "blur" }],
         username: [{ validator: this.validateUsername, trigger: "blur" }],
@@ -187,9 +193,14 @@ export default {
       this.$refs.formRef.validate((valid) => {
         this.form.semester = "202402";
         this.form.description = "第一次随堂测试";
+        // 重置answer，否则answer会一直接下去
         this.form.answer = "";
-        for(let i = 1; i < this.form.q.length; i++) {
-          this.form.answer += this.form.q[i];
+        for (let i = 1; i < this.form.q.length; i++) {
+          if (this.form.q[i] === undefined || this.form.q[i] === "") {
+            this.form.answer += " ";
+          } else {
+            this.form.answer += this.form.q[i];
+          }
         }
         if (valid) {
           instance({
@@ -204,7 +215,6 @@ export default {
               this.$message.error(res.message); // 弹出错误的信息
             }
           });
-          this.form.answer = "";
         }
       });
     },
@@ -221,6 +231,9 @@ export default {
         a: [],
         answer: "",
       };
+      this.isValidUserId = false;
+      this.isValidUsername = false;
+      this.isValidInput = [];
       this.loading = false;
     },
     // 调用paddleOCR识别纸卷
@@ -232,9 +245,7 @@ export default {
           if (res.status == 200) {
             this.$message.success("识别完成");
             this.form.result =
-              this.baseURL +
-              "/file/download/" +
-              res.data[0].response;
+              this.baseURL + "/file/download/" + res.data[0].response;
             // 遍歷數組
             for (let i = 0; i < res.data[1].data.length; i++) {
               // 提取每个元素中的文字
@@ -330,24 +341,37 @@ export default {
           wrong_arr[k++] = i;
         }
       }
-      this.form.correct = correct_arr.join(',');
-      this.form.wrong = wrong_arr.join(',');
+      this.form.correct = correct_arr.join(",");
+      this.form.wrong = wrong_arr.join(",");
       this.form.score = correctNum + "/30"; // 返回成绩
     },
     validateInput(rule, value, callback) {
+      // 使用正则表达式匹配`.`后面的数字
+      const match = rule.field.match(/\.(\d+)/);
+      let index;
+      if (match) {
+        index = match[1];
+      }
+      this.isValidInput[index] = false;
       // 如果输入值不是 A、B、C 或 D，则触发错误消息
       if (!/^[A-D]$/.test(value) && value) {
+        this.isValidInput[index] = false;
         callback(new Error("请输入 A、B、C、D 或留空"));
       } else {
+        if(value) {
+          this.isValidInput[index] = true;
+        }
         callback(); // 通过验证
       }
     },
     validateUserId(rule, value, callback) {
       if (!value) {
+        this.isValidUserId = false;
         callback(new Error("请输入学号"));
         return;
       }
-      if(!this.isNumericString(value)) {
+      if (!this.isNumericString(value)) {
+        this.isValidUserId = false;
         callback(new Error("此学号不存在"));
         return;
       }
@@ -356,8 +380,10 @@ export default {
         if (res.status == 200) {
           flag = res.data;
           if (flag === false) {
+            this.isValidUserId = false;
             callback(new Error("此学号不存在"));
           } else {
+            this.isValidUserId = true;
             callback(); // 通过验证
           }
         } else {
@@ -367,10 +393,12 @@ export default {
     },
     validateUsername(rule, value, callback) {
       if (!value) {
+        this.isValidUsername = false;
         callback(new Error("请输入姓名"));
         return;
       }
-      if(value.includes('/')) {
+      if (value.includes("/")) {
+        this.isValidUsername = false;
         callback(new Error("此姓名不存在"));
         return;
       }
@@ -379,8 +407,10 @@ export default {
         if (res.status == 200) {
           flag = res.data;
           if (flag === false) {
+            this.isValidUsername = false;
             callback(new Error("此姓名不存在"));
           } else {
+            this.isValidUsername = true;
             callback(); // 通过验证
           }
         } else {
@@ -436,5 +466,11 @@ export default {
   :deep .el-input .el-input__inner {
     color: red;
   }
+}
+</style>
+
+<style>
+.green-border .el-input__inner {
+  border-color: green !important;
 }
 </style>

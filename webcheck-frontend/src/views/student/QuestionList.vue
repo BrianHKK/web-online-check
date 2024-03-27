@@ -189,8 +189,12 @@ export default {
     },
   },
   created() {
+    if(this.account == null) {
+      this.$router.push("/login");
+      return;
+    }
     instance.get("/function/selectAll").then((res) => {
-      this.taskFlag = res.data[2].enable;
+      this.taskFlag = res.data[1].enable;
     });
     instance.get("/task/selectByUserId/" + this.account.userId).then((res) => {
       this.taskList = res.data;

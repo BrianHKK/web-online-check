@@ -9,7 +9,7 @@ const baseURL = "http://localhost:5011";
 
 const instance = axios.create({
   baseURL: baseURL,
-  timeout: 120 * 1000,
+  timeout: 3600 * 1000,
   headers: {
     // "Content-Type": "application/json;charset=UTF-8",
   },

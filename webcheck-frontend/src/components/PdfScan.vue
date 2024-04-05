@@ -1,4 +1,28 @@
 <template>
+  <div style="display: flex; align-items: center; margin-bottom: 10px">
+    <p style="margin:0 10px 0 0; font-size: 14px;">选择试卷</p>
+    <el-select
+      v-model="form.semester"
+      placeholder="学期"
+      size="large"
+      style="margin-right: 10px"
+    >
+      <el-option
+        v-for="item in allSemester"
+        :key="item"
+        :label="item"
+        :value="item"
+      />
+    </el-select>
+    <el-select v-model="form.description" placeholder="概述" size="large">
+      <el-option
+        v-for="item in allDescription"
+        :key="item"
+        :label="item"
+        :value="item"
+      />
+    </el-select>
+  </div>
   <div style="display: flex; align-items: center">
     <el-upload
       :action="baseURL + '/file/upload'"
@@ -18,6 +42,26 @@
       >开始识别</el-button
     >
     <el-button type="info" @click="reset">重置</el-button>
+  </div>
+  <div style="display: flex; align-items: center">
+    <p style="font-size: 14px">启用阈值算法</p>
+    <el-tooltip placement="top">
+      <template #content
+        >根据数组中识别框的位置，先计算平均y坐标，再设定一个阈值，如果少于这个数，则视为同一行，然后每一行根据x坐标从左到右排列<br />可在右方设定阈值大小，默认为50<br />启用此功能请保证识别内容水平，否则可能会失效</template
+      >
+      <el-icon
+        ><QuestionFilled style="width: 1.2em; height: 1.2em; margin-left: 4px"
+      /></el-icon>
+    </el-tooltip>
+    <el-switch v-model="useThreshold" class="mb-2" style="margin-left: 15px" />
+    <el-input
+      v-model="threshold"
+      placeholder="阈值"
+      style="width: 70px; margin-left: 10px"
+      :disabled="!useThreshold"
+      size="small"
+      type="number"
+    ></el-input>
   </div>
   <div v-for="index in count" :key="index">
     <h3>识别结果{{ index }}</h3>
@@ -108,7 +152,7 @@
       </el-row>
       <el-row>
         <el-form-item
-          v-for="j in 30"
+          v-for="j in totalQuestion"
           :key="j"
           :label="`第${j}题`"
           :prop="`q.${index - 1}.${j}`"
@@ -144,6 +188,9 @@ import { ref } from "vue";
 export default {
   data() {
     return {
+      paper: [],
+      allSemester: [],
+      allDescription: [],
       path: "", // 图片文件
       form: {
         q: [[]],
@@ -155,17 +202,22 @@ export default {
         correct_arr: [],
         wrong_arr: [],
         answer: "",
+        semester: "202402",
+        description: "第一次随堂测试",
       },
       userId_index: [],
       username_index: [],
       answer: [], // 答案
       character: [[]], // 扫描字母
       accuracy: [[]],
+      box: [[]],
       count: 0,
       baseURL: "",
       isValidUserId: [],
       isValidUsername: [],
       isValidInput: [[]],
+      totalQuestion: 30, // 题目总数
+      invaildName: ["题号", "答案", "学号", "姓名", "得分", "闭卷"], // 存放可能被当作名字的字符串
       rules: {
         // 动态生成校验规则
         userId_arr: () => [{ validator: this.validateUserId, trigger: "blur" }],
@@ -187,21 +239,30 @@ export default {
   },
   setup() {
     const loading = ref(false);
+    const useThreshold = ref(true);
+    const threshold = ref(50);
     return {
       loading,
+      useThreshold,
+      threshold
     };
   },
   created() {
     this.baseURL = instance.defaults.baseURL;
-    // 获取答案
-    instance.get("/paperAnswer/selectById/1").then((res) => {
-      let answerStr = res.data.answer; // ABC
-      for (let i = 0; i < answerStr.length; i++) {
-        this.answer[i + 1] = answerStr[i]; // {1: A, 2: B, 3: C}
+    instance.get("/paperAnswer/selectAll").then((res) => {
+      this.paper = res.data;
+      for (let i = 0; i < this.paper.length; i++) {
+        // 检查内容是否已经存在于数组中
+        if (!this.allSemester.includes(this.paper[i].semester)) {
+          this.allSemester.push(this.paper[i].semester);
+        }
+        if (!this.allDescription.includes(this.paper[i].description)) {
+          this.allDescription.push(this.paper[i].description);
+        }
       }
     });
     this.isValidInput = [];
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < this.totalQuestion; i++) {
       this.isValidInput[i] = []; // 初始化内部数组
     }
   },
@@ -220,8 +281,9 @@ export default {
         this.form.result = this.form.result_arr[index];
         this.form.correct = this.form.correct_arr[index];
         this.form.wrong = this.form.wrong_arr[index];
-        this.form.semester = "202402";
-        this.form.description = "第一次随堂测试";
+        // 如果没有选择学期信息，则添加默认选项
+        this.form.semester? this.form.semester : "202402";
+        this.form.description ? this.form.description : "第一次随堂测试";
         // 重置answer，否则answer会一直接下去
         this.form.answer = "";
         for (let i = 1; i < this.form.q[index].length; i++) {
@@ -274,55 +336,133 @@ export default {
       this.isValidUserId = [];
       this.isValidUsername = [];
       this.isValidInput = [];
-      for (let i = 0; i < 30; i++) {
+      for (let i = 0; i < this.totalQuestion; i++) {
         this.isValidInput[i] = []; // 初始化内部数组
       }
       this.character = [[]];
       this.accuracy = [[]];
+      this.box = [[]];
       this.count = 0;
       this.loading = false;
     },
     // 调用paddleOCR识别纸卷
-    ocr() {
+    async ocr() {
       this.loading = true;
-      instanceOCR
-        .post("/ocr_pdf", { file: this.path })
-        .then((res) => {
-          if (res.status == 200) {
-            this.$message.success("识别完成");
-            for (let i = 0; i < res.data.response.length; i++) {
-              this.form.result_arr[i] =
-                instance.defaults.baseURL +
-                `/file/download/result_page_${i}.jpg`;
-            }
-            // 确保数组已正确初始化
-            this.character = [];
-            this.accuracy = [];
-            // 遍歷數組
-            for (let i = 0; i < res.data.response.length; i++) {
-              this.character[i] = []; // 初始化内部数组
-              this.accuracy[i] = []; // 初始化内部数组
-              for (let j = 0; j < res.data.response[i].length; j++) {
-                // 提取每个元素中的文字
-                this.character[i][j] = res.data.response[i][j][1][0];
-                this.accuracy[i][j] = res.data.response[i][j][1][1];
-              }
-            }
-            this.getCharacter();
-            for (let i = 0; i < this.count; i++) {
-              this.$nextTick(() => {
-                this.save(i);
-                this.check(i);
-              });
-            }
-          } else {
-            this.$message.error("识别失败，请检查服务器");
-          }
-          this.loading = false;
-        })
-        .catch((error) => {
-          console.error("Error:", error);
+      try {
+        const response = await instanceOCR.post("/ocr_pdf", {
+          file: this.path,
         });
+        if (response.status === 200) {
+          this.$message.success("识别完成");
+          for (let i = 0; i < response.data.response.length; i++) {
+            this.form.result_arr[i] =
+              instance.defaults.baseURL + `/file/download/result_page_${i}.jpg`;
+          }
+          // 确保数组已正确初始化
+          this.character = [];
+          this.accuracy = [];
+          this.box = [];
+          // 遍历数组
+          for (let i = 0; i < response.data.response.length; i++) {
+            this.character[i] = []; // 初始化内部数组
+            this.accuracy[i] = []; // 初始化内部数组
+            this.box[i] = []; // 初始化内部数组
+            for (let j = 0; j < response.data.response[i].length; j++) {
+              // 提取每个元素中的文字
+              this.character[i][j] = response.data.response[i][j][1][0];
+              this.accuracy[i][j] = response.data.response[i][j][1][1];
+              this.box[i][j] = response.data.response[i][j][0];
+            }
+            if (this.useThreshold) {
+              this.sortByCoordinates(this.box[i], 50, i);
+            }
+          }
+          this.getCharacter();
+          this.getAnswer();
+          for (let i = 0; i < this.count; i++) {
+            this.$nextTick(() => {
+              this.save(i);
+              setTimeout(() => {
+              this.check(i);
+            }, 30);
+            });
+          }
+        } else {
+          this.$message.error("识别失败，请检查服务器");
+        }
+      } catch (error) {
+        console.error("OCR 请求失败:", error);
+        this.$message.error("识别失败，请检查网络连接或服务器");
+      } finally {
+        this.loading = false;
+      }
+    },
+    sortByCoordinates(data, threshold = 50, index) {
+      // 计算每个框的平均 y 坐标
+      const avgYCoordinates = data.map((box) => {
+        const [topLeft, topRight, bottomRight, bottomLeft] = box;
+        const avgY =
+          (topLeft[1] + topRight[1] + bottomRight[1] + bottomLeft[1]) / 4;
+        return avgY;
+      });
+
+      const sortedData = [];
+      const sortedCharacter = [];
+      const sortedAccuracy = [];
+      let currentRow = [];
+
+      // 根据平均 y 坐标分组并排序
+      for (let i = 0; i < data.length; i++) {
+        if (currentRow.length === 0) {
+          // 如果当前行为空，则直接添加第一个元素
+          currentRow.push({ index: i, avgY: avgYCoordinates[i] });
+        } else {
+          // 判断是否在同一行
+          if (Math.abs(avgYCoordinates[i] - currentRow[0].avgY) <= threshold) {
+            // 在同一行，加入当前行
+            currentRow.push({ index: i, avgY: avgYCoordinates[i] });
+          } else {
+            // 不在同一行，对当前行进行排序，然后加入结果数组
+            currentRow.sort((a, b) => {
+              // eslint-disable-next-line no-unused-vars
+              const [aLeft, aRight] = data[a.index][0];
+              // eslint-disable-next-line no-unused-vars
+              const [bLeft, bRight] = data[b.index][0];
+              return aLeft - bLeft; // 按照 x 坐标排序
+            });
+            sortedData.push(...currentRow.map((item) => data[item.index]));
+            sortedCharacter.push(
+              ...currentRow.map((item) => this.character[index][item.index])
+            );
+            sortedAccuracy.push(
+              ...currentRow.map((item) => this.accuracy[index][item.index])
+            );
+            // console.log(currentRow);
+            // 清空当前行
+            currentRow = [{ index: i, avgY: avgYCoordinates[i] }];
+          }
+        }
+      }
+      // 处理最后一行
+      if (currentRow.length > 0) {
+        currentRow.sort((a, b) => {
+          // eslint-disable-next-line no-unused-vars
+          const [aLeft, aRight] = data[a.index][0];
+          // eslint-disable-next-line no-unused-vars
+          const [bLeft, bRight] = data[b.index][0];
+          return aLeft - bLeft; // 按照 x 坐标排序
+        });
+        sortedData.push(...currentRow.map((item) => data[item.index]));
+        sortedCharacter.push(
+          ...currentRow.map((item) => this.character[index][item.index])
+        );
+        sortedAccuracy.push(
+          ...currentRow.map((item) => this.accuracy[index][item.index])
+        );
+      }
+      this.character[index] = sortedCharacter;
+      this.accuracy[index] = sortedAccuracy;
+      return sortedData;
     },
     // 把读到的文字对选项进行匹配
     getCharacter() {
@@ -332,56 +472,73 @@ export default {
       for (let i = 0; i < this.character.length; i++) {
         this.form.q[i] = []; // 初始化内部数组
         this.form.a[i] = []; // 初始化内部数组
+        let qNum = 1;
+        let nameFlag = false;
         for (let j = 0; j < this.character[i].length; j++) {
+          // 如果匹配到题号10，20，30并且后一个为"答案"，则把后10个元素视为选择题答案
           // 匹配1到10的选择题
+          // if (
+          //   this.character[i][j] === "10" &&
+          //   this.character[i][j + 1] === "答案"
+          // ) {
+          //   let qNum = 1;
+          //   j = j + 2;
+          //   for (let k = j; k < j + 10; k++) {
+          //     this.form.q[i][qNum] = this.character[i][k];
+          //     this.form.a[i][qNum++] = this.accuracy[i][k];
+          //   }
+          //   // 匹配11到20的选择题
+          // } else if (
+          //   this.character[i][j] === "20" &&
+          //   this.character[i][j + 1] === "答案"
+          // ) {
+          //   let qNum = 11;
+          //   j = j + 2;
+          //   for (let k = j; k < j + 10; k++) {
+          //     this.form.q[i][qNum] = this.character[i][k];
+          //     this.form.a[i][qNum++] = this.accuracy[i][k];
+          //   }
+          //   // 匹配21到30的选择题
+          // } else if (
+          //   this.character[i][j] === "30" &&
+          //   this.character[i][j + 1] === "答案"
+          // ) {
+          //   let qNum = 21;
+          //   j = j + 2;
+          //   for (let k = j; k < j + 10; k++) {
+          //     this.form.q[i][qNum] = this.character[i][k];
+          //     this.form.a[i][qNum++] = this.accuracy[i][k];
+          //   }
+          // }
+          // 如果匹配到英文字符，则视为选择题答案
           if (
-            this.character[i][j] === "10" &&
-            this.character[i][j + 1] === "答案"
+            (this.isSingleEnglishLetter(this.character[i][j]) ||
+              this.character[i][j] == "0") &&
+            qNum < 31
           ) {
-            let qNum = 1;
-            j = j + 2;
-            for (let k = j; k < j + 10; k++) {
-              this.form.q[i][qNum] = this.character[i][k];
-              this.form.a[i][qNum++] = this.accuracy[i][k];
-            }
-            // 匹配11到20的选择题
-          } else if (
-            this.character[i][j] === "20" &&
-            this.character[i][j + 1] === "答案"
-          ) {
-            let qNum = 11;
-            j = j + 2;
-            for (let k = j; k < j + 10; k++) {
-              this.form.q[i][qNum] = this.character[i][k];
-              this.form.a[i][qNum++] = this.accuracy[i][k];
-            }
-            // 匹配21到30的选择题
-          } else if (
-            this.character[i][j] === "30" &&
-            this.character[i][j + 1] === "答案"
-          ) {
-            let qNum = 21;
-            j = j + 2;
-            for (let k = j; k < j + 10; k++) {
-              this.form.q[i][qNum] = this.character[i][k];
-              this.form.a[i][qNum++] = this.accuracy[i][k];
-            }
+            this.form.q[i][qNum] = this.character[i][j];
+            this.form.a[i][qNum++] = this.accuracy[i][j];
           }
-          // 匹配学号，找到长度为10的字符串
-          if (this.character[i][j].length === 10) {
+          // 匹配学号，找到长度为10且为数字的字符串
+          if (
+            this.character[i][j].length === 10 &&
+            this.isNumericString(this.character[i][j])
+          ) {
             this.form.userId_arr[i] = this.character[i][j];
             this.form.a[i][j] = this.accuracy[i][j];
             this.userId_index[i] = j;
           }
-          // 匹配姓名，找到是中文且不是'题号'和'答案'的字符串
+          // 匹配姓名，找到是中文且不是非法字符的字符串
           if (
             this.isChinese(this.character[i][j]) === true &&
-            this.character[i][j] !== "题号" &&
-            this.character[i][j] !== "答案"
+            nameFlag === false &&
+            this.character[i][j].length > 1 &&
+            !this.invaildName.some((word) => this.character[i][j].includes(word))
           ) {
             this.form.username_arr[i] = this.character[i][j];
             this.form.a[i][j] = this.accuracy[i][j];
             this.username_index[i] = j;
+            nameFlag = true; // 找到名字就不用再找了
           }
         }
       }
@@ -394,6 +551,10 @@ export default {
     isNumericString(str) {
       // 使用正则表达式匹配字符串是否仅由数字字符组成
       return /^\d+$/.test(str);
+    },
+    isSingleEnglishLetter(text) {
+      // 使用正则表达式匹配字符串是否只包含单个英文字母
+      return /^[a-zA-Z]$/.test(text);
     },
     // 校验答案
     check(index) {
@@ -410,7 +571,7 @@ export default {
       }
       this.form.correct_arr[index] = correct_arr.join(",");
       this.form.wrong_arr[index] = wrong_arr.join(",");
-      this.form.score_arr[index] = correctNum + "/30"; // 返回成绩
+      this.form.score_arr[index] = correctNum + "/" + this.totalQuestion; // 返回成绩
     },
     validateInput(rule, value, callback) {
       const match = rule.field.match(/q\.(\d+)\.(\d+)/);
@@ -497,6 +658,32 @@ export default {
         }
       });
     },
+    // 根据选项获取试卷id，再获取试卷答案
+    getAnswer() {
+      let paperId = null;
+      for (let i = 0; i < this.paper.length; i++) {
+        if (
+          this.paper[i].semester === this.form.semester &&
+          this.paper[i].description === this.form.description
+        ) {
+          paperId = this.paper[i].id;
+        }
+      }
+      if(!paperId) {
+        paperId = 1;
+      }
+      // 获取答案
+      instance.get("/paperAnswer/selectById/" + paperId).then((res) => {
+        let answerStr = res.data.answer; // ABC
+        if(!answerStr) {
+          this.$message.error("获取答案失败，请检查答案是否已经设置");
+          return;
+        }
+        for (let i = 0; i < answerStr.length; i++) {
+          this.answer[i + 1] = answerStr[i]; // {1: A, 2: B, 3: C}
+        }
+      });
+    },
   },
 };
 </script>
@@ -551,5 +738,16 @@ export default {
 <style>
 .green-border .el-input__inner {
   border-color: green !important;
+}
+/* 隱藏數字輸入框的小箭頭 */
+/* Chrome, Safari, Edge, Opera */
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+/* Firefox */
+input[type=number] {
+  -moz-appearance: textfield;
 }
 </style>

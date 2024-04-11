@@ -20,6 +20,8 @@ public class Paper {
     private String picture;
     @Alias("识别结果链接")
     private String result;
+    @Alias("结果数组链接")
+    private String array;
     @Alias("分数")
     private String score;
     @Alias("答案")

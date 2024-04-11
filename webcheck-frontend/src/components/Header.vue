@@ -213,6 +213,9 @@ export default {
     logout() {
       this.$store.dispatch("logout").then(() => {
         localStorage.removeItem("user-type");
+        // 7/4/2024 为了找这个bug花了我1个小时
+        // 不加这一句导致登出后到403页面会有session自己登入
+        window.sessionStorage.removeItem("web-account");
         this.$router.replace("/login");
         this.$message.success("登出成功");
       });

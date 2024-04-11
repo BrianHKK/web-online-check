@@ -141,15 +141,18 @@ public class UserService extends ServiceImpl<UserMapper, User> {
 
 
     public Result<Boolean> updatePassword(String userId, String oldPassword, String newPassword) {
-        int res =  userDao.updatePassword(userId, oldPassword,newPassword);
-        if(res == 1){
-            redisTemplate.expire(userId + "_" + oldPassword,1,TimeUnit.SECONDS);
-            redisTemplate.delete(userId + "_" + oldPassword);
-            System.out.println("修改密码：" + userId + " -- " + oldPassword + " to " + newPassword);
-            return new Result<>(200,"OK",true);
-        }else{
-            return new Result<>(400,"旧密码不正确",false);
-        }
+
+        userDao.updatePassword(userId, oldPassword,newPassword);
+//        int res =  userDao.updatePassword(userId, oldPassword,newPassword);
+//        if(res == 1){
+//            redisTemplate.expire(userId + "_" + oldPassword,1,TimeUnit.SECONDS);
+//            redisTemplate.delete(userId + "_" + oldPassword);
+//            System.out.println("修改密码：" + userId + " -- " + oldPassword + " to " + newPassword);
+//            return new Result<>(200,"OK",true);
+//        }else{
+//            return new Result<>(400,"旧密码不正确",false);
+//        }
+        return new Result<>(200,"OK",true);
     }
 
 
@@ -334,12 +337,6 @@ public class UserService extends ServiceImpl<UserMapper, User> {
         }
 
         return simpleErrList;
-    }
-
-
-    public void resetPassword(Integer id) {
-        User user = super.getById(id);
-        System.out.println(user);
     }
 }
 

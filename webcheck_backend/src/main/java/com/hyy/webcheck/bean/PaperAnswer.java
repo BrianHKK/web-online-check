@@ -20,4 +20,6 @@ public class PaperAnswer {
     private String semester;
     @Alias("试卷图片")
     private String paperImg;
+    @Alias("是否包含判断题")
+    private Boolean judge;
 }

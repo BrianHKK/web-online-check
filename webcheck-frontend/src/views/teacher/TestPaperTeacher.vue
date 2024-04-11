@@ -56,13 +56,13 @@
       <el-table-column
         prop="userId"
         label="用户ID"
-        width="200"
+        width="140"
         align="center"
       ></el-table-column>
       <el-table-column
         prop="username"
         label="姓名"
-        width="150"
+        width="120"
         align="center"
       ></el-table-column>
       <el-table-column label="上传图片" align="center" width="120">
@@ -93,11 +93,25 @@
           </div>
         </template>
       </el-table-column>
+      <el-table-column label="结果数组" align="center" width="120">
+        <template v-slot="scope">
+          <div
+            style="display: flex; justify-content: center; align-items: center"
+          >
+            <el-image
+              style="width: 50px; height: 50px; border-radius: 50%"
+              v-if="scope.row.array"
+              :src="scope.row.array"
+              :preview-src-list="[scope.row.array]"
+            ></el-image>
+          </div>
+        </template>
+      </el-table-column>
       <el-table-column
         prop="score"
         label="成绩"
         align="center"
-        width="150"
+        width="120"
       ></el-table-column>
       <el-table-column
         prop="semester"
@@ -328,7 +342,9 @@ export default {
             "&username=" +
             this.username +
             "&semester=" +
-            this.semester
+            this.semester +
+            "&description=" +
+            this.description
         );
       } else {
         // [1,2,3] => '1,2,3'

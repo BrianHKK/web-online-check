@@ -47,6 +47,7 @@ export default {
       form: {
         q: [],
         answer: "", // 答案，字符串形式
+        id: "",
       },
       semester: "",
       description: "",
@@ -57,6 +58,7 @@ export default {
     if (!id) {
       return;
     }
+    this.form.id = id;
     // 获取答案
     instance.get("/paperAnswer/selectById/" + id).then((res) => {
       this.form.answer = res.data.answer; // ABC
@@ -75,6 +77,7 @@ export default {
     save() {
       this.$refs.formRef.validate((valid) => {
         if (valid) {
+          this.form.answer = "";
           for (let i = 1; i < this.form.q.length; i++) {
             // {1: A, 2: B, 3: C} => ABC
             this.form.answer += this.form.q[i];

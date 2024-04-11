@@ -1,6 +1,6 @@
 <template>
   <div style="display: flex; align-items: center; margin-bottom: 10px">
-    <p style="margin:0 10px 0 0; font-size: 14px;">选择试卷</p>
+    <p style="margin: 0 10px 0 0; font-size: 14px">选择试卷</p>
     <el-select
       v-model="form.semester"
       placeholder="学期"
@@ -42,6 +42,7 @@
       >开始识别</el-button
     >
     <el-button type="info" @click="reset">重置</el-button>
+    （目前仅支持jpg文件）
   </div>
   <div style="display: flex; align-items: center">
     <p style="font-size: 14px">启用阈值算法</p>
@@ -63,11 +64,11 @@
       type="number"
     ></el-input>
   </div>
-  <div class="demo-image__error">
+  <div class="image-box">
     <div class="block">
       <span class="demonstration">上传图片</span>
       <el-image
-        style="width: 500px; height: 500px"
+        style="width: 600px; height: 300px"
         :src="
           form.picture
             ? form.picture
@@ -80,7 +81,7 @@
     <div class="block">
       <span class="demonstration">识别结果</span>
       <el-image
-        style="width: 500px; height: 500px"
+        style="width: 600px; height: 300px"
         :src="
           form.result
             ? form.result
@@ -90,17 +91,42 @@
         :preview-src-list="[form.result]"
       />
     </div>
+    <div class="block2">
+      <span class="demonstration">结果数组</span>
+      <el-image
+        style="width: 1200px; height: 500px"
+        :src="
+          form.array
+            ? form.array
+            : 'https://www.ils.com.tw/zh/Up_files/webskin/RWD/include/images/type3album_blank.png'
+        "
+        fit="contain"
+        :preview-src-list="[form.array]"
+      />
+    </div>
   </div>
   <el-row style="display: flex; align-items: center">
     <h3>详细结果</h3>
     <el-tooltip placement="top">
       <template #content
-        >结果格式为“文字 | 置信度”<br />成绩会在内容变更后自动生成</template
+        >结果格式为“文字 | 置信度 | 结果图”<br />结果图只会在成功识别才生成<br />成绩会在内容变更后自动生成</template
       >
       <el-icon
         ><QuestionFilled style="width: 1.2em; height: 1.2em; margin-left: 4px"
       /></el-icon>
     </el-tooltip>
+    <div
+      v-show="lackFlag"
+      style="
+        margin: 0 0 0 350px;
+        font-size: 14px;
+        color: red;
+        align-items: center;
+      "
+    >
+      <el-icon><WarningFilled /></el-icon>
+      选择题捕获结果少于30个，识别结果可能存在问题
+    </div>
   </el-row>
 
   <el-form
@@ -112,37 +138,63 @@
   >
     <el-row>
       <el-row>
-        <el-form-item label="学号" prop="userId">
-          <el-input
-            v-model="form.userId"
-            placeholder="学号"
-            style="width: 160px"
-            :class="{ 'green-border': isValidUserId }"
-          ></el-input>
-          <el-form-item :label="null" prop="a">
+        <el-form-item label="学号" prop="userId" style="height: 40px">
+          <el-col>
             <el-input
-              v-model="form.a[userId_index]"
-              style="width: 83px"
-              disabled
+              v-model="form.userId"
+              placeholder="学号"
+              style="width: 160px"
+              :class="{ 'green-border': isValidUserId }"
             ></el-input>
-          </el-form-item>
+          </el-col>
+          <el-col>
+            <el-form-item :label="null" prop="a">
+              <el-input
+                v-model="form.a[userId_index]"
+                style="width: 83px"
+                disabled
+              ></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col>
+            <el-image
+              style="width: 100px; height: 40px"
+              :src="form.userId_small"
+              v-if="form.userId_small"
+              fit="contain"
+              :preview-src-list="[form.userId_small]"
+            />
+          </el-col>
         </el-form-item>
       </el-row>
       <el-row>
-        <el-form-item label="名字" prop="username">
-          <el-input
-            v-model="form.username"
-            placeholder="名字"
-            style="width: 160px"
-            :class="{ 'green-border': isValidUsername }"
-          ></el-input>
-          <el-form-item :label="null" prop="a">
+        <el-form-item label="名字" prop="username" style="height: 40px">
+          <el-col>
             <el-input
-              v-model="form.a[username_index]"
-              style="width: 83px"
-              disabled
+              v-model="form.username"
+              placeholder="名字"
+              style="width: 160px"
+              :class="{ 'green-border': isValidUsername }"
             ></el-input>
-          </el-form-item>
+          </el-col>
+          <el-col>
+            <el-form-item :label="null" prop="a">
+              <el-input
+                v-model="form.a[username_index]"
+                style="width: 83px"
+                disabled
+              ></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col>
+            <el-image
+              style="width: 100px; height: 40px"
+              :src="form.username_small"
+              v-if="form.username_small"
+              fit="contain"
+              :preview-src-list="[form.username_small]"
+            />
+          </el-col>
         </el-form-item>
       </el-row>
       <el-form-item label="成绩" prop="score">
@@ -157,21 +209,35 @@
         :prop="`q.${index}`"
         :class="getInputClass(index)"
         :rules="rules.q()"
+        style="height: 40px; width: 253px"
       >
-        <el-input
-          v-model="form.q[index]"
-          :placeholder="`第${index}题`"
-          style="width: 75px"
-          @change="check()"
-          :class="{ 'green-border': isValidInput[index] }"
-        ></el-input>
-        <el-form-item :label="null" prop="a">
+        <el-col>
           <el-input
-            v-model="form.a[index]"
-            style="width: 83px"
-            disabled
+            v-model="form.q[index]"
+            :placeholder="`第${index}题`"
+            style="width: 63px"
+            @change="check()"
+            :class="{ 'green-border': isValidInput[index] }"
           ></el-input>
-        </el-form-item>
+        </el-col>
+        <el-col>
+          <el-form-item :label="null" prop="a">
+            <el-input
+              v-model="form.a[index]"
+              style="width: 60px"
+              disabled
+            ></el-input>
+          </el-form-item>
+        </el-col>
+        <el-col>
+          <el-image
+            style="width: 40px; height: 40px"
+            :src="form.q_small[index]"
+            v-if="form.q_small[index]"
+            fit="contain"
+            :preview-src-list="[form.q_small[index]]"
+          />
+        </el-col>
       </el-form-item>
     </el-row>
   </el-form>
@@ -193,6 +259,7 @@ export default {
       form: {
         q: [],
         a: [],
+        q_small: [],
         answer: "",
         semester: "202402",
         description: "第一次随堂测试",
@@ -201,12 +268,15 @@ export default {
       username_index: null,
       answer: [], // 答案
       character: [], // 扫描字母
+      accuracy: [],
+      smallPicIndex: [],
       box: [],
       baseURL: "",
-      accuracy: [],
       isValidInput: [],
       totalQuestion: 30, // 题目总数
       invaildName: ["题号", "答案", "学号", "姓名", "得分", "闭卷"], // 存放可能被当作名字的字符串
+      includeJudge: null,
+      lackFlag: false,
       rules: {
         userId: [{ validator: this.validateUserId, trigger: "blur" }],
         username: [{ validator: this.validateUsername, trigger: "blur" }],
@@ -219,7 +289,7 @@ export default {
   setup() {
     const loading = ref(false);
     const useThreshold = ref(true);
-    const threshold = ref(50);
+    const threshold = ref(30);
     return {
       loading,
       useThreshold,
@@ -244,14 +314,14 @@ export default {
   methods: {
     getInputClass(index) {
       return {
-        "red-text": this.form.a[index] < 0.8, // 如果准确值低于0.8，返回'red-text'类名，否则返回空
+        "red-text": this.form.a[index] < 0.6, // 如果准确值低于0.6，返回'red-text'类名，否则返回空
       };
     },
     // 保存按钮
     save() {
       this.$refs.formRef.validate((valid) => {
         // 如果没有选择学期信息，则添加默认选项
-        this.form.semester? this.form.semester : "202402";
+        this.form.semester ? this.form.semester : "202402";
         this.form.description ? this.form.description : "第一次随堂测试";
         // 重置answer，否则answer会一直接下去
         this.form.answer = "";
@@ -289,12 +359,14 @@ export default {
       this.form = {
         q: [],
         a: [],
+        q_small: [],
         answer: "",
       };
       this.isValidUserId = false;
       this.isValidUsername = false;
       this.isValidInput = [];
       this.loading = false;
+      this.lackFlag = false;
       this.character = [];
       this.accuracy = [];
       this.box = [];
@@ -305,10 +377,12 @@ export default {
       instanceOCR
         .post("/ocr", { path: this.path })
         .then((res) => {
-          if (res.status == 200) {
+          if (res.status === 200) {
             this.$message.success("识别完成");
             this.form.result =
               this.baseURL + "/file/download/" + res.data[0].response;
+            this.form.array =
+              this.baseURL + "/file/download/" + res.data[2].array;
             // 遍歷數組
             for (let i = 0; i < res.data[1].data.length; i++) {
               // 提取每个元素中的文字
@@ -325,8 +399,7 @@ export default {
             this.save();
             setTimeout(() => {
               this.check();
-            }, 30);
-            
+            }, 100);
           } else {
             this.$message.error("识别失败，请检查服务器");
           }
@@ -336,7 +409,7 @@ export default {
           console.error("Error:", error);
         });
     },
-    sortByCoordinates(data, threshold = 50) {
+    sortByCoordinates(data, threshold = 30) {
       // 计算每个框的平均 y 坐标
       const avgYCoordinates = data.map((box) => {
         const [topLeft, topRight, bottomRight, bottomLeft] = box;
@@ -346,6 +419,7 @@ export default {
       });
 
       const sortedData = [];
+      const sortedIndex = []; // 添加记录排序后的索引的数组
       const sortedCharacter = [];
       const sortedAccuracy = [];
       let currentRow = [];
@@ -376,6 +450,7 @@ export default {
             sortedAccuracy.push(
               ...currentRow.map((item) => this.accuracy[item.index])
             );
+            sortedIndex.push(...currentRow.map((item) => item.index)); // 记录排序后的索引
             // console.log(currentRow);
             // 清空当前行
             currentRow = [{ index: i, avgY: avgYCoordinates[i] }];
@@ -398,8 +473,10 @@ export default {
         sortedAccuracy.push(
           ...currentRow.map((item) => this.accuracy[item.index])
         );
+        sortedIndex.push(...currentRow.map((item) => item.index)); // 记录排序后的索引
       }
 
+      this.smallPicIndex = sortedIndex;
       this.character = sortedCharacter;
       this.accuracy = sortedAccuracy;
       return sortedData;
@@ -446,10 +523,18 @@ export default {
         if (
           (this.isSingleEnglishLetter(this.character[i]) ||
             this.character[i] == "0") &&
+          this.character[i] != "S" &&
           qNum < 31
         ) {
           this.form.q[qNum] = this.character[i];
-          this.form.a[qNum++] = this.accuracy[i];
+          this.form.a[qNum] = this.accuracy[i];
+          this.form.q_small[qNum++] =
+            this.baseURL +
+            "/file/download/" +
+            this.path +
+            "_result_chop_" +
+            this.smallPicIndex[i] +
+            ".jpg";
         }
         // 匹配学号，找到长度为10且为数字的字符串
         if (
@@ -458,6 +543,29 @@ export default {
         ) {
           this.form.userId = this.character[i];
           this.form.a[i] = this.accuracy[i];
+          this.form.userId_small =
+            this.baseURL +
+            "/file/download/" +
+            this.path +
+            "_result_chop_" +
+            this.smallPicIndex[i] +
+            ".jpg";
+          this.userId_index = i;
+        }
+        // 匹配学号，假设“学号”与学生学号识别到一起
+        if (
+          this.character[i].includes("学号") &&
+          this.character[i].length > 3
+        ) {
+          this.form.userId = this.character[i].slice(2);
+          this.form.a[i] = this.accuracy[i];
+          this.form.userId_small =
+            this.baseURL +
+            "/file/download/" +
+            this.path +
+            "_result_chop_" +
+            this.smallPicIndex[i] +
+            ".jpg";
           this.userId_index = i;
         }
         // 匹配姓名，找到是中文且不是非法字符的字符串
@@ -469,9 +577,37 @@ export default {
         ) {
           this.form.username = this.character[i];
           this.form.a[i] = this.accuracy[i];
+          this.form.username_small =
+            this.baseURL +
+            "/file/download/" +
+            this.path +
+            "_result_chop_" +
+            this.smallPicIndex[i] +
+            ".jpg";
           this.username_index = i;
           nameFlag = true; // 找到名字就不用再找了
         }
+        // 匹配姓名，假设“姓名”与学生名字识别到一起
+        if (
+          this.character[i].includes("姓名") &&
+          this.character[i].length > 3 &&
+          nameFlag === false
+        ) {
+          this.form.username = this.character[i].slice(2);
+          this.form.a[i] = this.accuracy[i];
+          this.form.username_small =
+            this.baseURL +
+            "/file/download/" +
+            this.path +
+            "_result_chop_" +
+            this.smallPicIndex[i] +
+            ".jpg";
+          this.username_index = i;
+          nameFlag = true; // 找到名字就不用再找了
+        }
+      }
+      if (qNum < 31) {
+        this.lackFlag = true;
       }
     },
     // 函数用于检查字符串是否为中文字符
@@ -512,9 +648,12 @@ export default {
       }
       this.isValidInput[index] = false;
       // 如果输入值不是 A、B、C 或 D，则触发错误消息
-      if (!/^[A-D]$/.test(value) && value) {
+      if (!/^[A-D]$/.test(value) && value && !this.includeJudge) {
         this.isValidInput[index] = false;
         callback(new Error("请输入 A、B、C、D 或留空"));
+      } else if (!/^[A-DFT]$/.test(value) && value && this.includeJudge) {
+        this.isValidInput[index] = false;
+        callback(new Error("请输入 A、B、C、D、T、F 或留空"));
       } else {
         if (value) {
           this.isValidInput[index] = true;
@@ -585,15 +724,16 @@ export default {
           this.paper[i].description === this.form.description
         ) {
           paperId = this.paper[i].id;
+          this.includeJudge = this.paper[i].judge;
         }
       }
-      if(!paperId) {
+      if (!paperId) {
         paperId = 1;
       }
       // 获取答案
       instance.get("/paperAnswer/selectById/" + paperId).then((res) => {
         let answerStr = res.data.answer; // ABC
-        if(!answerStr) {
+        if (!answerStr) {
           this.$message.error("获取答案失败，请检查答案是否已经设置");
           return;
         }
@@ -607,7 +747,7 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.demo-image__error .block {
+.image-box .block {
   margin-top: 10px;
   padding: 15px 0;
   text-align: center;
@@ -618,21 +758,39 @@ export default {
   vertical-align: top;
   border: 1px solid gray;
 }
-.demo-image__error .demonstration {
+.block2 {
+  margin-top: 10px;
+  padding: 15px 0;
+  text-align: center;
+  border-right: solid 1px var(--el-border-color);
+  display: inline-block;
+  width: 98%;
+  box-sizing: border-box;
+  vertical-align: top;
+  border: 1px solid gray;
+}
+.image-box .demonstration {
   display: block;
   color: var(--el-text-color-secondary);
   font-size: 14px;
   margin-bottom: 20px;
 }
-.demo-image__error .el-image {
+.image-box .el-image {
   padding: 0 5px;
-  max-width: 500px;
+  max-width: 600px;
+  max-height: 500px;
+  width: 100%;
+  height: 200px;
+}
+.image-box .block2 .el-image {
+  padding: 0 5px;
+  max-width: 1200px;
   max-height: 500px;
   width: 100%;
   height: 200px;
 }
 
-.demo-image__error .image-slot {
+.image-box .image-slot {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -642,7 +800,7 @@ export default {
   color: var(--el-text-color-secondary);
   font-size: 30px;
 }
-.demo-image__error .image-slot .el-icon {
+.image-box .image-slot .el-icon {
   font-size: 30px;
 }
 //修改输入框字体颜色

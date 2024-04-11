@@ -43,6 +43,11 @@
         label="概述"
         align="center"
       ></el-table-column>
+      <el-table-column
+        prop="judge"
+        label="是否包含判断题"
+        align="center"
+      ></el-table-column>
       <el-table-column label="试卷图片" align="center">
         <template v-slot="scope">
           <div
@@ -102,6 +107,16 @@
         </el-form-item>
         <el-form-item label="概述" prop="description">
           <el-input v-model="form.description" placeholder="概述"></el-input>
+        </el-form-item>
+        <el-form-item label="判断题" prop="judge">
+          <el-select v-model="form.judge" placeholder="是否包含判断题" size="large">
+            <el-option
+              v-for="item in [true, false]"
+              :key="item"
+              :label="item"
+              :value="item"
+            />
+          </el-select>
         </el-form-item>
         <el-form-item label="试卷">
           <el-upload

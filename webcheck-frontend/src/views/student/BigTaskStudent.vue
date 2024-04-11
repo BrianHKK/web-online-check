@@ -41,6 +41,19 @@ export default {
       },
     };
   },
+  computed: {
+    account() {
+      return this.$store.state.account;
+    },
+  },
+  created() {
+    instance.get("/function/selectAll").then((res) => {
+      this.taskFlag = res.data[1].enable;
+      if (this.taskFlag === false) {
+        this.$router.push("/403");
+      }
+    });
+  },
   methods: {
     handleSumbit() {
       this.$refs.TaskFrom.validate((valid) => {
@@ -91,11 +104,6 @@ export default {
         ":" +
         second;
       return formattedTime;
-    },
-  },
-  computed: {
-    account() {
-      return this.$store.state.account;
     },
   },
 };

@@ -200,6 +200,10 @@ public class UserController {
     @ApiOperation(value = "更新密码")
     @PostMapping("/updatePassword")
     public Result<Boolean> updatePassword(@RequestBody PasswordUpdateRequest request) {
+        User user = selectByUserId(request.getUserId());
+        if(!user.getPassword().equals(request.getOldPassword())) {
+            throw new ServiceException("旧密码不正确");
+        }
         return userService.updatePassword(request.getUserId(), request.getOldPassword(), request.getNewPassword());
     }
 
@@ -260,6 +264,15 @@ public class UserController {
         return new Result<>(200, "操作成功", user);
     }
 
+    @GetMapping("/selectByUserId")
+    public User selectByUserId(String user_id) {
+        QueryWrapper<User> queryWrapper = new QueryWrapper<User>();
+        queryWrapper.eq(StrUtil.isNotBlank(user_id), "user_id", user_id);
+        // select * from User where user_id = '#{user_id}'
+        User user = userService.getOne(queryWrapper);
+        return user;
+    }
+
     /**
      * 多条件模糊查询用户信息
      * pageNum 当前的页码
@@ -315,9 +328,13 @@ public class UserController {
     public Result importData(MultipartFile file) throws IOException {
         ExcelReader reader = ExcelUtil.getReader(file.getInputStream());
         List<User> userList = reader.readAll(User.class);
+        // 如果userId已经存在，则移除该用户
+        userList.removeIf(user -> selectByUserId(user.getUserId()) != null);
         // 写入数据到数据库
         try {
-            userService.saveBatch(userList);
+            if(!userList.isEmpty()) {
+                userService.saveBatch(userList);
+            }
         } catch (Exception e) {
             e.printStackTrace();
             return new Result<>(500, "数据批量导入错误", null);

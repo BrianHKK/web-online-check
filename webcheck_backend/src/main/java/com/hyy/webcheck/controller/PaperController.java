@@ -122,10 +122,10 @@ public class PaperController {
         }
         writer.setColumnWidth(0, 16);
         writer.setColumnWidth(1, 19);
-        writer.setColumnWidth(6, 34);
         writer.setColumnWidth(7, 34);
         writer.setColumnWidth(8, 34);
-        writer.setColumnWidth(10, 16);
+        writer.setColumnWidth(9, 34);
+        writer.setColumnWidth(11, 16);
         list = paperService.list(queryWrapper);   // 查询出当前User表的所有数据
         writer.write(list, true);
 

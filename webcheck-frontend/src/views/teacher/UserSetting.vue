@@ -144,6 +144,9 @@
             />
           </el-select>
         </el-form-item>
+        <div style="margin-left: 10px">
+          <el-icon style="color: orange;"><Warning /></el-icon> 新增用户密码默认为123456
+        </div>
       </el-form>
 
       <template #footer>
@@ -185,7 +188,7 @@ export default {
   },
   created() {
     this.baseURL = instance.defaults.baseURL;
-    console.log(this.baseURL)
+    console.log(this.baseURL);
     this.load();
   },
   methods: {
@@ -271,11 +274,16 @@ export default {
         .catch(() => {});
     },
     resetPassword(id, name) {
-      this.$confirm("您确定要为 " + name + " 重置密码吗？", "确认重置", {
-        type: "warning",
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
-      })
+      this.$confirm(
+        "您确定要为 " + name + " 重置密码吗？<br>默认重置为123456",
+        "确认重置",
+        {
+          type: "warning",
+          confirmButtonText: "确定",
+          cancelButtonText: "取消",
+          dangerouslyUseHTMLString: true,
+        }
+      )
         // eslint-disable-next-line no-unused-vars
         .then((response) => {
           instance.put("/user/resetPassword/" + id).then((res) => {

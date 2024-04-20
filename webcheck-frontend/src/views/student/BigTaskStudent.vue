@@ -1,26 +1,71 @@
 <template>
   <el-form ref="TaskFrom" :model="form" :rules="rules" class="login-container">
-    <h2>提交代码</h2>
-    <el-form-item prop="content">
-      <el-input
-        class="html-text-box"
-        type="textarea"
-        v-model="form.content"
-        auto-complete="off"
-        resize="none"
-        placeholder="在此输入html"
-      ></el-input>
-    </el-form-item>
-    <el-form-item class="submit-btn-box">
-      <el-button type="primary" @click="handleSumbit" :loading="logining"
-        >提交</el-button
-      >
-    </el-form-item>
+    <h2>提交方式选择</h2>
+    <div class="inline-box">
+      <el-form-item>
+        <el-select v-model="wayValue" placeholder="提交方式选择">
+          <el-option
+            v-for="item in submitWayList"
+            :key="item"
+            :label="item"
+            :value="item"
+          />
+        </el-select>
+      </el-form-item>
+    </div>
+    <div v-if="wayValue === '单个html文件'">
+      <h2>提交html代码</h2>
+      <el-form-item prop="content">
+        <el-input
+          class="html-text-box"
+          type="textarea"
+          v-model="form.content"
+          auto-complete="off"
+          resize="none"
+          placeholder="在此输入html"
+        ></el-input>
+      </el-form-item>
+      <el-form-item class="submit-btn-box">
+        <el-button type="primary" @click="handleSumbit" :loading="logining"
+          >提交</el-button
+        >
+      </el-form-item>
+    </div>
+    <div v-if="wayValue === 'html文件和css文件'">
+      <h2>提交html代码</h2>
+      <el-form-item prop="content">
+        <el-input
+          class="html-text-box"
+          type="textarea"
+          v-model="form.content"
+          auto-complete="off"
+          resize="none"
+          placeholder="在此输入html"
+        ></el-input>
+      </el-form-item>
+      <h2>提交css代码</h2>
+      <el-form-item prop="cssContent">
+        <el-input
+          class="html-text-box"
+          type="textarea"
+          v-model="form.cssContent"
+          auto-complete="off"
+          resize="none"
+          placeholder="在此输入css"
+        ></el-input>
+      </el-form-item>
+      <el-form-item class="submit-btn-box">
+        <el-button type="primary" @click="handleSumbit" :loading="logining"
+          >提交</el-button
+        >
+      </el-form-item>
+    </div>
   </el-form>
 </template>
 
 <script>
 import instance from "@/api/instance/javaserver";
+import { ref } from "vue";
 export default {
   data() {
     return {
@@ -38,7 +83,21 @@ export default {
             trigger: "blur",
           },
         ],
+        cssContent: [
+          {
+            required: true,
+            message: "请输入css文本",
+            trigger: "blur",
+          },
+        ],
       },
+      submitWayList: ["单个html文件", "html文件和css文件"],
+    };
+  },
+  setup() {
+    const wayValue = ref("单个html文件");
+    return {
+      wayValue,
     };
   },
   computed: {
@@ -67,6 +126,16 @@ export default {
               this.form.userId = this.account.userId;
               this.form.username = this.account.username;
               this.form.releaseTime = this.getCurrentTime();
+              if (this.form.cssContent) {
+                // 检查HTML代码是否包含<head>标签
+                if (this.form.content.includes("<head>")) {
+                  // 在<head>标签内注入CSS代码
+                    this.form.content = this.form.content.replace(
+                    "</head>",
+                    `<style>\n${this.form.cssContent}\n</style>\n</head>`
+                  );
+                }
+              }
               instance({
                 url: "/task/add",
                 method: "POST",
@@ -122,5 +191,11 @@ export default {
 }
 .html-text-box:deep(.el-textarea__inner) {
   height: 400px;
+}
+.inline-box {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 </style>

@@ -47,7 +47,6 @@ def ocr_pdf():
         lang="ch",
         page_num=0,
         drop_score=0.1,
-        det_db_box_threshm=0.1,
         det_db_score_mode="slow",
     )  # need to run only once to download and load model into memory
     img_path = './files/' + file

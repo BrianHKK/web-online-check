@@ -4,7 +4,7 @@ from flask_cors import CORS  # 导入 CORS 类
 
 app = Flask(__name__)
 CORS(app)  # 启用 CORS 中间件，允许来自任何域的请求
-client = ZhipuAI(api_key="68a434b0bde08fa13ea01ce47e81fdfa.4YLHaxHBBmoEX4if") # 请填写您自己的APIKey
+client = ZhipuAI(api_key="b52216ea0664ffa58cc4f5f4d5d7b641.gNoWLM2yHSqB1F4G") # 请填写您自己的APIKey
 
 @app.route('/send_message', methods=['POST'])
 def send_message():

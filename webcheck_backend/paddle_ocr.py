@@ -50,7 +50,6 @@ def ocr():
         drop_score=0.1,
         det_db_box_threshm=0.1,
         det_db_score_mode="slow",
-        use_space_char=False
     )  # need to run only once to download and load model into memory
     img_path = './files/' + file
     empty_img_path = './files/empty.png'
@@ -90,11 +89,6 @@ def ocr():
     im_show2.save(result_img_path2)
     # im_show.show()
     crop_image(img_path, boxes, file, scores)
-    print("Boxes length:", len(boxes))
-    print("Txts length:", len(txts))
-    print("Scores length:", len(scores))
-    print("Scores length:", txts)
-
     return jsonify({'response': file + '_result.jpg'}, {'data': result},
                    {'array': file + '_result2.jpg'})
 

@@ -62,6 +62,23 @@
       size="small"
       type="number"
     ></el-input>
+    <!-- label 作为 value 来使用已经被废弃, 建议label只用来表示展示的文字，这个被废弃的用法将会在 3.0.0 版本被移除，请考虑使用新 API 替换.
+    新 API value 在2.6.0 中已经可用，您可以使用 value API 来设置复选框的值。 -->
+    <p style="font-size: 14px; margin: 0 0px 0 20px">选择题捕获方法</p>
+    <el-tooltip placement="top">
+      <template #content
+        >标记定位法会根据结果数组中的题号或特定中文进行定位，然后捕获定位后的n个结果作为选择题答案；<br />先到先取法会根据先捕获到的单个字符作为选择题答案；<br />两种方法各有利弊，可以尝试选择适合的方法。</template
+      >
+      <el-icon
+        ><QuestionFilled style="width: 1.2em; height: 1.2em; margin-left: 4px"
+      /></el-icon>
+    </el-tooltip>
+    <div class="mb-2 flex items-center text-sm" style="margin-left: 20px">
+      <el-radio-group v-model="selectedRadio" class="ml-4">
+        <el-radio label="option1" size="large">标记定位法</el-radio>
+        <el-radio label="option2" size="large">先到先取法</el-radio>
+      </el-radio-group>
+    </div>
   </div>
   <div v-for="index in count" :key="index">
     <h3>识别结果{{ index }}</h3>
@@ -306,6 +323,38 @@ export default {
       invaildName: ["题号", "答案", "学号", "姓名", "得分", "闭卷"], // 存放可能被当作名字的字符串
       includeJudge: null,
       lackFlag: [],
+      numCollect: [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28",
+        "29",
+        "30",
+      ],
       rules: {
         // 动态生成校验规则
         userId_arr: () => [{ validator: this.validateUserId, trigger: "blur" }],
@@ -329,10 +378,12 @@ export default {
     const loading = ref(false);
     const useThreshold = ref(true);
     const threshold = ref(30);
+    const selectedRadio = ref("option1");
     return {
       loading,
       useThreshold,
       threshold,
+      selectedRadio,
     };
   },
   created() {
@@ -440,6 +491,38 @@ export default {
       this.count = 0;
       this.loading = false;
       this.lackFlag = [];
+      this.numCollect = [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28",
+        "29",
+        "30",
+      ];
     },
     // 调用paddleOCR识别纸卷
     async ocr() {
@@ -569,6 +652,7 @@ export default {
       this.smallPicIndex[index] = sortedIndex;
       this.character[index] = sortedCharacter;
       this.accuracy[index] = sortedAccuracy;
+      console.log(this.character[index]);
       return sortedData;
     },
     // 把读到的文字对选项进行匹配
@@ -583,7 +667,15 @@ export default {
         this.form.q_small[i] = []; // 初始化内部数组
         let qNum = 1;
         let nameFlag = false;
+        let countMap = {};
         for (let j = 0; j < this.character[i].length; j++) {
+          if (this.isNumericString(this.character[i][j])) {
+            if (!countMap[this.character[i][j]]) {
+              countMap[this.character[i][j]] = 1;
+            } else {
+              countMap[this.character[i][j]]++;
+            }
+          }
           // 如果匹配到题号10，20，30并且后一个为"答案"，则把后10个元素视为选择题答案
           // 匹配1到10的选择题
           // if (
@@ -619,63 +711,204 @@ export default {
           //     this.form.a[i][qNum++] = this.accuracy[i][k];
           //   }
           // }
+          // if(this.numCollect.includes(this.character[i][j])) {
+          //   const index = this.numCollect.indexOf(this.character[i][j]);
+          //   this.numCollect.splice(index, 1);
+          // }
+
           // 如果匹配到英文字符，则视为选择题答案
           if (
-            (this.isSingleEnglishLetter(this.character[i][j]) ||
-              this.character[i][j] == "0") &&
-            this.character[i] != "S" &&
-            qNum < 31
+            (!this.isNumericString(this.character[i][j]) &&
+              this.character[i][j] !== "S" &&
+              this.character[i][j] !== "#" &&
+              this.character[i][j].length === 1 &&
+              this.selectedRadio === "option2" &&
+              qNum < 31) ||
+            countMap[this.character[i][j]] === 2 ||
+            this.character[i][j] == "0"
           ) {
             this.form.q[i][qNum] = this.character[i][j];
             this.form.a[i][qNum] = this.accuracy[i][j];
-            this.form.q_small[i][qNum++] =
-              this.baseURL +
-              "/file/download/" +
-              this.path +
-              "_result_page_" +
-              i +
-              "_chop_" +
-              this.smallPicIndex[i][j] +
-              ".jpg";
+            if (this.useThreshold) {
+              this.form.q_small[i][qNum] =
+                this.baseURL +
+                "/file/download/" +
+                this.path +
+                "_result_page_" +
+                i +
+                "_chop_" +
+                this.smallPicIndex[i][j] +
+                ".jpg";
+            } else {
+              this.form.q_small[i][qNum] =
+                this.baseURL +
+                "/file/download/" +
+                this.path +
+                "_result_page_" +
+                i +
+                "_chop_" +
+                j +
+                ".jpg";
+            }
+            qNum++;
           }
-          // 匹配学号，找到长度为10且为数字的字符串
-          if (
-            this.character[i][j].length === 10 &&
-            this.isNumericString(this.character[i][j])
+          // 匹配1到15的选择题
+          else if (
+            this.character[i][j] === "15" &&
+            qNum < 31 &&
+            this.selectedRadio === "option1"
           ) {
-            this.form.userId_arr[i] = this.character[i][j];
-            this.form.a[i][j] = this.accuracy[i][j];
-            this.form.userId_small[i] =
-              this.baseURL +
-              "/file/download/" +
-              this.path +
-              "_result_page_" +
-              i +
-              "_chop_" +
-              this.smallPicIndex[i][j] +
-              ".jpg";
-            this.userId_index[i] = j;
+            j = j + 1;
+            for (let k = j; k < j + 15; k++) {
+              if (this.character[i][k] && this.character[i][k] !== "16") {
+                // 通常"#"都是划掉的答案
+                if (this.character[i][k] === "#") {
+                  j++;
+                  continue;
+                }
+                this.form.q[i][qNum] = this.character[i][k];
+                this.form.a[i][qNum] = this.accuracy[i][k];
+                if (this.useThreshold) {
+                  this.form.q_small[i][qNum] =
+                    this.baseURL +
+                    "/file/download/" +
+                    this.path +
+                    "_result_page_" +
+                    i +
+                    "_chop_" +
+                    this.smallPicIndex[i][k] +
+                    ".jpg";
+                } else {
+                  this.form.q_small[i][qNum] =
+                    this.baseURL +
+                    "/file/download/" +
+                    this.path +
+                    "_result_page_" +
+                    i +
+                    "_chop_" +
+                    k +
+                    ".jpg";
+                }
+                qNum++;
+              }
+              if (k + 1 === j + 15) {
+                j = k;
+                break;
+              }
+            }
+          }
+          // 匹配15到30的选择题
+          else if (
+            this.character[i][j] === "30" &&
+            qNum < 31 &&
+            this.selectedRadio === "option1"
+          ) {
+            j = j + 1;
+            if (qNum !== 16) {
+              qNum = 16;
+              this.lackFlag[i] = true;
+            }
+            for (let k = j; k < j + 15; k++) {
+              if (this.character[i][k]) {
+                // 通常"#"都是划掉的答案
+                if (this.character[i][k] === "#") {
+                  j++;
+                  continue;
+                }
+                this.form.q[i][qNum] = this.character[i][k];
+                this.form.a[i][qNum] = this.accuracy[i][k];
+                if (this.useThreshold) {
+                  this.form.q_small[i][qNum] =
+                    this.baseURL +
+                    "/file/download/" +
+                    this.path +
+                    "_result_page_" +
+                    i +
+                    "_chop_" +
+                    this.smallPicIndex[i][k] +
+                    ".jpg";
+                } else {
+                  this.form.q_small[i][qNum] =
+                    this.baseURL +
+                    "/file/download/" +
+                    this.path +
+                    "_result_page_" +
+                    i +
+                    "_chop_" +
+                    k +
+                    ".jpg";
+                }
+                qNum++;
+              }
+              if (k + 1 === j + 15) {
+                j = k;
+                break;
+              }
+            }
           }
           // 匹配学号，假设“学号”与学生学号识别到一起
-          if (
+          else if (
             this.character[i][j].includes("学号") &&
             this.character[i][j].length > 3
           ) {
             this.form.userId_arr[i] = this.character[i][j].slice(2);
             this.form.a[i][j] = this.accuracy[i][j];
-            this.form.userId_small[i] =
-              this.baseURL +
-              "/file/download/" +
-              this.path +
-              "_result_page_" +
-              i +
-              "_chop_" +
-              this.smallPicIndex[i][j] +
-              ".jpg";
+            if (this.useThreshold) {
+              this.form.userId_small[i] =
+                this.baseURL +
+                "/file/download/" +
+                this.path +
+                "_result_page_" +
+                i +
+                "_chop_" +
+                this.smallPicIndex[i][j] +
+                ".jpg";
+            } else {
+              this.form.userId_small[i] =
+                this.baseURL +
+                "/file/download/" +
+                this.path +
+                "_result_page_" +
+                i +
+                "_chop_" +
+                j +
+                ".jpg";
+            }
+            this.userId_index[i] = j;
+          }
+          // 匹配学号，找到长度为10且为数字的字符串
+          else if (
+            (this.character[i][j].length === 10 &&
+              this.isNumericString(this.character[i][j])) ||
+            this.containsThreeNumericCharacters(this.character[i][j])
+          ) {
+            this.form.userId_arr[i] = this.character[i][j];
+            this.form.a[i][j] = this.accuracy[i][j];
+            if (this.useThreshold) {
+              this.form.userId_small[i] =
+                this.baseURL +
+                "/file/download/" +
+                this.path +
+                "_result_page_" +
+                i +
+                "_chop_" +
+                this.smallPicIndex[i][j] +
+                ".jpg";
+            } else {
+              this.form.userId_small[i] =
+                this.baseURL +
+                "/file/download/" +
+                this.path +
+                "_result_page_" +
+                i +
+                "_chop_" +
+                j +
+                ".jpg";
+            }
             this.userId_index[i] = j;
           }
           // 匹配姓名，找到是中文且不是非法字符的字符串
-          if (
+          else if (
             this.isChinese(this.character[i][j]) === true &&
             nameFlag === false &&
             this.character[i][j].length > 1 &&
@@ -685,35 +918,59 @@ export default {
           ) {
             this.form.username_arr[i] = this.character[i][j];
             this.form.a[i][j] = this.accuracy[i][j];
-            this.form.username_small[i] =
-              this.baseURL +
-              "/file/download/" +
-              this.path +
-              "_result_page_" +
-              i +
-              "_chop_" +
-              this.smallPicIndex[i][j] +
-              ".jpg";
+            if (this.useThreshold) {
+              this.form.username_small[i] =
+                this.baseURL +
+                "/file/download/" +
+                this.path +
+                "_result_page_" +
+                i +
+                "_chop_" +
+                this.smallPicIndex[i][j] +
+                ".jpg";
+            } else {
+              this.form.username_small[i] =
+                this.baseURL +
+                "/file/download/" +
+                this.path +
+                "_result_page_" +
+                i +
+                "_chop_" +
+                j +
+                ".jpg";
+            }
             this.username_index[i] = j;
             nameFlag = true; // 找到名字就不用再找了
           }
           // 匹配姓名，假设“姓名”与学生姓名识别到一起
-          if (
+          else if (
             this.character[i][j].includes("姓名") &&
             this.character[i][j].length > 3 &&
             nameFlag === false
           ) {
             this.form.username_arr[i] = this.character[i][j].slice(2);
             this.form.a[i][j] = this.accuracy[i][j];
-            this.form.username_small[i] =
-              this.baseURL +
-              "/file/download/" +
-              this.path +
-              "_result_page_" +
-              i +
-              "_chop_" +
-              this.smallPicIndex[i][j] +
-              ".jpg";
+            if (this.useThreshold) {
+              this.form.username_small[i] =
+                this.baseURL +
+                "/file/download/" +
+                this.path +
+                "_result_page_" +
+                i +
+                "_chop_" +
+                this.smallPicIndex[i][j] +
+                ".jpg";
+            } else {
+              this.form.username_small[i] =
+                this.baseURL +
+                "/file/download/" +
+                this.path +
+                "_result_page_" +
+                i +
+                "_chop_" +
+                j +
+                ".jpg";
+            }
             this.username_index[i] = j;
             nameFlag = true; // 找到名字就不用再找了
           }
@@ -735,6 +992,10 @@ export default {
     isSingleEnglishLetter(text) {
       // 使用正则表达式匹配字符串是否只包含单个英文字母
       return /^[a-zA-Z]$/.test(text);
+    },
+    containsThreeNumericCharacters(str) {
+      // 使用正则表达式匹配字符串是否包含至少三个数字字符
+      return (str.match(/\d/g) || []).length >= 3;
     },
     // 校验答案
     check(index) {
@@ -764,10 +1025,10 @@ export default {
       // 如果输入值不是 A、B、C 或 D，则触发错误消息
       if (!/^[A-D]$/.test(value) && value && !this.includeJudge) {
         this.isValidInput[index1][index2] = false;
-        callback(new Error("请输入 A、B、C、D 或留空"));
+        callback(new Error("请输入 A,B,C,D 或留空"));
       } else if (!/^[A-DFT]$/.test(value) && value && this.includeJudge) {
         this.isValidInput[index1][index2] = false;
-        callback(new Error("请输入 A、B、C、D、T、F 或留空"));
+        callback(new Error("请输入 A,B,C,D,T,F 或留空"));
       } else {
         if (value) {
           this.isValidInput[index1][index2] = true;

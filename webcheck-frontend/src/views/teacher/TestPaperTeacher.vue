@@ -39,7 +39,7 @@
     <el-table
       :data="tableData"
       stripe
-      :header-cell-style="{ backgroundColor: '#EEF', color: '#666' }"
+      :header-cell-style="{ backgroundColor: '#FFF7E8', color: '#666' }"
       @selection-change="handleSelectionChange"
     >
       <el-table-column

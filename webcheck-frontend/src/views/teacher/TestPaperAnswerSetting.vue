@@ -15,13 +15,13 @@
         <el-input
           v-model="form.answer"
           placeholder="答案"
-          style="width: 500px; margin-right: 10px"
+          style="width: 600px; margin-right: 10px"
         ></el-input>
         <el-button type="primary" @click="cut">切分</el-button>
       </el-form-item>
     </el-row>
     <el-form-item
-      v-for="index in 30"
+      v-for="index in questionTotal"
       :key="index"
       :label="`第${index}题`"
       :prop="`q[${index}]`"
@@ -51,6 +51,7 @@ export default {
       },
       semester: "",
       description: "",
+      questionTotal: "",
     };
   },
   created() {
@@ -64,6 +65,7 @@ export default {
       this.form.answer = res.data.answer; // ABC
       this.semester = res.data.semester;
       this.description = res.data.description;
+      this.questionTotal = parseInt(res.data.questionTotal);
       if (!this.form.answer) {
         return;
       }

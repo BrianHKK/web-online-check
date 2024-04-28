@@ -1,5 +1,9 @@
 // eslint-disable-next-line no-undef
-const { defineConfig } = require("@vue/cli-service");
+const {
+  defineConfig
+} = require("@vue/cli-service");
+// const path = require('path')
+// const fs = require('fs')
 
 const CDN = {
   css: [
@@ -89,4 +93,16 @@ module.exports = defineConfig({
       },
     },
   },
+  // devServer: {
+  //   https: true,
+  //   historyApiFallback: true,
+  //   allowedHosts: "all",
+  //   client: {
+  //     webSocketTransport: 'ws'
+  //   },
+  //   https: {
+  //     cert: fs.readFileSync(path.join(__dirname, './cert.crt')), // 此处路径为自己项目实际为准
+  //     key: fs.readFileSync(path.join(__dirname, './cert.key'))  // 此处路径为自己项目实际为准
+  //   }
+  // },
 });

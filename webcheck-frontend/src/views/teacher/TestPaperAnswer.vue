@@ -44,6 +44,11 @@
         align="center"
       ></el-table-column>
       <el-table-column
+        prop="questionTotal"
+        label="选择题总数"
+        align="center"
+      ></el-table-column>
+      <el-table-column
         prop="judge"
         label="是否包含判断题"
         align="center"
@@ -97,7 +102,7 @@
     <el-dialog title="功能内容" v-model="fromVisible" width="50%">
       <el-form
         :model="form"
-        label-width="80px"
+        label-width="90px"
         style="padding-right: 20px"
         :rules="rules"
         ref="formRef"
@@ -107,6 +112,9 @@
         </el-form-item>
         <el-form-item label="概述" prop="description">
           <el-input v-model="form.description" placeholder="概述"></el-input>
+        </el-form-item>
+        <el-form-item label="选择题总数" prop="questionTotal">
+          <el-input v-model="form.questionTotal" placeholder="选择题总数" type="number"></el-input>
         </el-form-item>
         <el-form-item label="判断题" prop="judge">
           <el-select v-model="form.judge" placeholder="是否包含判断题" size="large">
@@ -162,6 +170,7 @@ export default {
   created() {
     this.load();
     this.baseURL = instance.defaults.baseURL;
+    console.log(this.baseURL)
   },
   methods: {
     handleAdd() {
@@ -306,5 +315,16 @@ export default {
 <style>
 .el-tooltip__popper {
   max-width: 300px !important;
+}
+/* 隱藏數字輸入框的小箭頭 */
+/* Chrome, Safari, Edge, Opera */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+/* Firefox */
+input[type="number"] {
+  -moz-appearance: textfield;
 }
 </style>

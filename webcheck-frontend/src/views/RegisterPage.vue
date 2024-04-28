@@ -12,7 +12,7 @@
     </el-form-item> -->
     <el-form-item prop="userId">
       <el-input
-        type="text"
+        type="number"
         v-model="account.userId"
         auto-complete="off"
         placeholder="学号"
@@ -61,6 +61,16 @@ import instance from "@/api/instance/javaserver";
 export default {
   name: "WebLogin",
   data() {
+    // 学号校验
+    const validateUserId = (rule, userId, callback) => {
+      if (userId === "") {
+        callback(new Error("请输入学号"));
+      } else if (userId.length!=10) {
+        callback(new Error("学号长度应为10位"));
+      } else {
+        callback();
+      }
+    };
     // 密码校验
     const validatePassword = (rule, password, callback) => {
       if (password === "") {
@@ -71,7 +81,6 @@ export default {
         callback();
       }
     };
-
     const validateConfirmPassword = (rule, confirmPassword, callback) => {
       if (confirmPassword === "") {
         callback(new Error("请确认密码"));
@@ -92,13 +101,7 @@ export default {
       /* 判断：如果用户没有输入用户名，提示“请输入账号”
         判断：如果用户没有输入密码，提示“请输入密码”用于表单验证 */
       rules: {
-        userId: [
-          {
-            required: true,
-            message: "请输入学号",
-            trigger: "blur",
-          },
-        ],
+        userId: [{ validator: validateUserId, trigger: "change" }],
         password: [{ validator: validatePassword, trigger: "change" }],
         confirmPassword: [{ validator: validateConfirmPassword, trigger: "blur" }],
       },

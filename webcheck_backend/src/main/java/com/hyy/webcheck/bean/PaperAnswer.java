@@ -22,4 +22,6 @@ public class PaperAnswer {
     private String paperImg;
     @Alias("是否包含判断题")
     private Boolean judge;
+    @Alias("选择题总数")
+    private String questionTotal;
 }

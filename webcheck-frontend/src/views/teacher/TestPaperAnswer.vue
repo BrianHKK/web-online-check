@@ -45,7 +45,7 @@
       ></el-table-column>
       <el-table-column
         prop="questionTotal"
-        label="选择题总数"
+        label="题目总数"
         align="center"
       ></el-table-column>
       <el-table-column
@@ -99,7 +99,7 @@
       </el-pagination>
     </div>
 
-    <el-dialog title="功能内容" v-model="fromVisible" width="50%">
+    <el-dialog title="试卷内容" v-model="fromVisible" width="50%">
       <el-form
         :model="form"
         label-width="90px"
@@ -113,10 +113,13 @@
         <el-form-item label="概述" prop="description">
           <el-input v-model="form.description" placeholder="概述"></el-input>
         </el-form-item>
-        <el-form-item label="选择题总数" prop="questionTotal">
-          <el-input v-model="form.questionTotal" placeholder="选择题总数" type="number"></el-input>
+        <el-form-item label="题目总数" prop="questionTotal">
+          <el-input v-model="form.questionTotal" placeholder="题目总数" type="number"></el-input>
         </el-form-item>
-        <el-form-item label="判断题" prop="judge">
+        <el-form-item label="选择题分值" prop="selectPoint">
+          <el-input v-model="form.selectPoint" placeholder="选择题分值" type="number"></el-input>
+        </el-form-item>
+        <el-form-item label="包含判断题" prop="judge">
           <el-select v-model="form.judge" placeholder="是否包含判断题" size="large">
             <el-option
               v-for="item in [true, false]"
@@ -125,6 +128,12 @@
               :value="item"
             />
           </el-select>
+        </el-form-item>
+        <el-form-item label="判断题总数" prop="questionTotal" v-if="form.judge">
+          <el-input v-model="form.judgeTotal" placeholder="判断题总数" type="number"></el-input>
+        </el-form-item>
+        <el-form-item label="判断题分值" prop="judgePoint" v-if="form.judge">
+          <el-input v-model="form.judgePoint" placeholder="判断题分值" type="number"></el-input>
         </el-form-item>
         <el-form-item label="试卷">
           <el-upload

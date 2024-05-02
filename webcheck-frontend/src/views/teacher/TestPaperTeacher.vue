@@ -109,9 +109,15 @@
       </el-table-column>
       <el-table-column
         prop="score"
-        label="成绩"
+        label="得分"
         align="center"
-        width="120"
+        width="60"
+      ></el-table-column>
+      <el-table-column
+        prop="fullScore"
+        label="总分"
+        align="center"
+        width="60"
       ></el-table-column>
       <el-table-column
         prop="semester"
@@ -168,8 +174,11 @@
         <el-form-item label="名字" prop="username">
           <el-input v-model="form.username" placeholder="名字"></el-input>
         </el-form-item>
-        <el-form-item label="成绩" prop="score">
-          <el-input v-model="form.score" placeholder="成绩"></el-input>
+        <el-form-item label="得分" prop="score">
+          <el-input v-model="form.score" placeholder="得分"></el-input>
+        </el-form-item>
+        <el-form-item label="总分" prop="score">
+          <el-input v-model="form.fullScore" placeholder="总分"></el-input>
         </el-form-item>
         <el-form-item label="学期" prop="semester">
           <el-input v-model="form.semester" placeholder="学期"></el-input>
@@ -349,7 +358,19 @@ export default {
       } else {
         // [1,2,3] => '1,2,3'
         let idStr = this.ids.join(",");
-        window.open(instance.defaults.baseURL + "/paper/export?&ids=" + idStr);
+        window.open(
+          instance.defaults.baseURL +
+            "/paper/export?&ids=" +
+            idStr +
+            "&user_id=" +
+            this.user_id +
+            "&username=" +
+            this.username +
+            "&semester=" +
+            this.semester +
+            "&description=" +
+            this.description
+        );
       }
     },
   },

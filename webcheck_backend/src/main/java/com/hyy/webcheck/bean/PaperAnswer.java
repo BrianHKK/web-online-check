@@ -23,5 +23,11 @@ public class PaperAnswer {
     @Alias("是否包含判断题")
     private Boolean judge;
     @Alias("选择题总数")
-    private String questionTotal;
+    private Integer questionTotal;
+    @Alias("选择题分值")
+    private Integer selectPoint;
+    @Alias("判断题分值")
+    private Integer judgePoint;
+    @Alias("选择题总数")
+    private Integer judgeTotal;
 }

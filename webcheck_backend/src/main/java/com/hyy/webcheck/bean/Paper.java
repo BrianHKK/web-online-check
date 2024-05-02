@@ -23,7 +23,9 @@ public class Paper {
     @Alias("结果数组链接")
     private String array;
     @Alias("分数")
-    private String score;
+    private Integer score;
+    @Alias("总分")
+    private Integer fullScore;
     @Alias("答案")
     private String answer;
     @Alias("正确题号")

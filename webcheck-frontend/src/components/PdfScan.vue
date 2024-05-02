@@ -6,6 +6,7 @@
       placeholder="学期"
       size="large"
       style="margin-right: 10px; width: 150px"
+      :disabled="loading"
     >
       <el-option
         v-for="item in allSemester"
@@ -19,6 +20,7 @@
       placeholder="概述"
       size="large"
       style="width: 270px"
+      :disabled="loading"
     >
       <el-option
         v-for="item in allDescription"
@@ -37,19 +39,19 @@
       style="margin-right: 10px"
       :show-file-list="false"
     >
-      <el-button type="primary">上传PDF</el-button>
+      <el-button type="primary" :disabled="loading">上传PDF</el-button>
     </el-upload>
     <el-button
       type="success"
       @click="ocr()"
-      :disabled="!form.picture"
+      :disabled="!form.picture || loading"
       v-loading="loading"
       >开始识别</el-button
     >
-    <el-button type="info" @click="reset">重置</el-button>
+    <el-button type="info" @click="reset" :disabled="loading">重置</el-button>
   </div>
   <div style="display: flex; align-items: center">
-    <p style="font-size: 14px">启用阈值算法</p>
+    <p style="font-size: 14px">启用排序算法</p>
     <el-tooltip placement="top">
       <template #content
         >根据数组中识别框的位置，先计算平均y坐标，再设定一个阈值，如果少于这个数，则视为同一行，然后每一行根据x坐标从左到右排列<br />可在右方设定阈值大小，默认为50<br />启用此功能请保证识别内容水平，否则可能会失效</template
@@ -58,15 +60,54 @@
         ><QuestionFilled style="width: 1.2em; height: 1.2em; margin-left: 4px"
       /></el-icon>
     </el-tooltip>
-    <el-switch v-model="useThreshold" class="mb-2" style="margin-left: 15px" />
+    <el-switch
+      v-model="useThreshold"
+      class="mb-2"
+      style="margin-left: 15px"
+      :disabled="loading"
+    />
     <el-input
       v-model="threshold"
       placeholder="阈值"
-      style="width: 70px; margin-left: 10px"
-      :disabled="!useThreshold"
+      style="width: 70px; margin: 0 20px 0 10px"
+      :disabled="!useThreshold || loading"
       size="small"
       type="number"
     ></el-input>
+    <p style="font-size: 14px">启用图像倾斜校正</p>
+    <el-tooltip placement="top">
+      <template #content
+      >先将图像转换为灰度图，再使用 Canny 边缘检测算法，<br>
+        接着使用霍夫变换检测直线，然后计算直线角度的中位数，<br>
+        最后对图像进行旋转。
+      </template>
+      <el-icon
+        ><QuestionFilled style="width: 1.2em; height: 1.2em; margin-left: 4px"
+      /></el-icon>
+    </el-tooltip>
+    <el-switch
+      v-model="useRotate"
+      class="mb-2"
+      style="margin: 0 20px 0 15px"
+      :disabled="loading"
+    />
+    <p style="font-size: 14px">启用识别结果校正</p>
+    <el-tooltip placement="top">
+      <template #content
+      >对错误的识别结果进行校正<br>
+        根据过往识别的经验，把错误的识别结果转换为可能的正确结果<br>
+        对已转换的识别结果标为橘色作为区分
+      </template>
+      <el-icon
+        ><QuestionFilled style="width: 1.2em; height: 1.2em; margin-left: 4px"
+      /></el-icon>
+    </el-tooltip>
+    <el-switch
+      v-model="useCorrect"
+      class="mb-2"
+      style="margin-left: 15px"
+      :disabled="loading"
+    />
     <!-- label 作为 value 来使用已经被废弃, 建议label只用来表示展示的文字，这个被废弃的用法将会在 3.0.0 版本被移除，请考虑使用新 API 替换.
     新 API value 在2.6.0 中已经可用，您可以使用 value API 来设置复选框的值。 -->
     <p style="font-size: 14px; margin: 0 0px 0 20px">选择题捕获方法</p>
@@ -79,7 +120,7 @@
       /></el-icon>
     </el-tooltip>
     <div class="mb-2 flex items-center text-sm" style="margin-left: 20px">
-      <el-radio-group v-model="selectedRadio" class="ml-4">
+      <el-radio-group v-model="selectedRadio" class="ml-4" :disabled="loading">
         <el-radio label="option1" size="large">标记定位法</el-radio>
         <el-radio label="option2" size="large">先到先取法</el-radio>
       </el-radio-group>
@@ -95,7 +136,7 @@
           :src="
             form.picture_arr[index - 1]
               ? form.picture_arr[index - 1]
-              : 'https://www.ils.com.tw/zh/Up_files/webskin/RWD/include/images/type3album_blank.png'
+              : `${this.baseURL}/file/download/no_image.png`
           "
           fit="contain"
           :preview-src-list="[form.picture_arr[index - 1]]"
@@ -108,7 +149,7 @@
           :src="
             form.result_arr[index - 1]
               ? form.result_arr[index - 1]
-              : 'https://www.ils.com.tw/zh/Up_files/webskin/RWD/include/images/type3album_blank.png'
+              : `${this.baseURL}/file/download/no_image.png`
           "
           fit="contain"
           :preview-src-list="[form.result_arr[index - 1]]"
@@ -121,7 +162,7 @@
           :src="
             form.array_arr[index - 1]
               ? form.array_arr[index - 1]
-              : 'https://www.ils.com.tw/zh/Up_files/webskin/RWD/include/images/type3album_blank.png'
+              : `${this.baseURL}/file/download/no_image.png`
           "
           fit="contain"
           :preview-src-list="[form.array_arr[index - 1]]"
@@ -244,17 +285,16 @@
           :key="j"
           :label="`第${j}题`"
           :prop="`q.${index - 1}.${j}`"
-          :class="getInputClass(index - 1, j)"
           :rules="rules.q()"
-          style="height: 40px; width: 253px"
+          style="height: 40px; width: 253px;"
         >
           <el-col>
             <el-input
               v-model="form.q[index - 1][j]"
               :placeholder="`第${j}题`"
-              style="width: 63px"
+              style="width: 63px;"
               @change="check(index - 1)"
-              :class="{ 'green-border': isValidInput[index - 1][j] }"
+              :class="{ 'green-border': isValidInput[index - 1][j], 'orange-text': correctFlag[index - 1][j]}"
             ></el-input>
           </el-col>
           <el-col>
@@ -263,6 +303,7 @@
                 v-model="form.a[index - 1][j]"
                 style="width: 60px"
                 disabled
+                :class="getInputClass(index - 1, j)"
               ></el-input>
             </el-form-item>
           </el-col>
@@ -309,7 +350,7 @@ export default {
         username_small: [],
         q_small: [[]],
         answer: "",
-        semester: "202402",
+        semester: "202302",
         description: "第一次随堂测试",
       },
       userId_index: [],
@@ -327,7 +368,17 @@ export default {
       questionTotal: null, // 题目总数
       invaildName: ["题号", "答案", "学号", "姓名", "得分", "闭卷"], // 存放可能被当作名字的字符串
       includeJudge: null,
+      selectPoint: 0,
+      judgePoint: 0,
+      judgeTotal: 0,
       lackFlag: [],
+      patternA: /^(H|N|y|V|月|日|4|Λ|\+|#|文|丹|分|开|八|升|也|女)$/,
+      patternB: /^(3|6|9|13|1B|R|K|S|β|e|？)$/,
+      patternC: /^(\(|\)||（|）|>|2)$/,
+      patternD: /^(0|O|P|G|Q|a|b|d|n|1D|口|又)$/,
+      patternT: /^(t|I|丁|十|一|工|了|1|7|√)$/,
+      patternF: /^(E|L|X|f|下|上|二|正|厂|干|山|=|≠)$/,
+      correctFlag: [[]], // 扫描字母
       rules: {
         // 动态生成校验规则
         userId_arr: () => [{ validator: this.validateUserId, trigger: "blur" }],
@@ -350,13 +401,17 @@ export default {
   setup() {
     const loading = ref(false);
     const useThreshold = ref(true);
-    const threshold = ref(30);
+    const useRotate = ref(true);
+    const useCorrect = ref(true);
+    const threshold = ref(20);
     const selectedRadio = ref("option1");
     return {
       loading,
       useThreshold,
       threshold,
       selectedRadio,
+      useRotate,
+      useCorrect,
     };
   },
   created() {
@@ -396,11 +451,11 @@ export default {
         this.form.correct = this.form.correct_arr[index];
         this.form.wrong = this.form.wrong_arr[index];
         // 如果没有选择学期信息，则添加默认选项
-        this.form.semester ? this.form.semester : "202402";
+        this.form.semester ? this.form.semester : "202302";
         this.form.description ? this.form.description : "第一次随堂测试";
         // 重置answer，否则answer会一直接下去
         this.form.answer = "";
-        for (let i = 1; i < this.form.q[index].length; i++) {
+        for (let i = 1; i <= this.questionTotal; i++) {
           if (
             this.form.q[index][i] === undefined ||
             this.form.q[index][i] === ""
@@ -464,6 +519,10 @@ export default {
       this.count = 0;
       this.loading = false;
       this.lackFlag = [];
+      this.selectPoint = 0;
+      this.judgePoint = 0;
+      this.judgeTotal = 0;
+      this.correctFlag = [[]];
     },
     // 调用paddleOCR识别纸卷
     async ocr() {
@@ -471,6 +530,7 @@ export default {
       try {
         const response = await instanceOCR.post("/ocr_pdf", {
           file: this.path,
+          rotate: this.useRotate,
         });
         if (response.status === 200) {
           this.$message.success("识别完成");
@@ -494,14 +554,14 @@ export default {
             this.character[i] = []; // 初始化内部数组
             this.accuracy[i] = []; // 初始化内部数组
             this.box[i] = []; // 初始化内部数组
-            for (let j = 0; j < response.data.response[i].length; j++) {
+            for (let j = 0; j < response.data.response[i][0].length; j++) {
               // 提取每个元素中的文字
-              this.character[i][j] = response.data.response[i][j][1][0];
-              this.accuracy[i][j] = response.data.response[i][j][1][1];
-              this.box[i][j] = response.data.response[i][j][0];
+              this.character[i][j] = response.data.response[i][0][j][1][0];
+              this.accuracy[i][j] = response.data.response[i][0][j][1][1];
+              this.box[i][j] = response.data.response[i][0][j][0];
             }
             if (this.useThreshold) {
-              this.sortByCoordinates(this.box[i], 30, i);
+              this.sortByCoordinates(this.box[i], this.threshold, i);
             }
           }
           this.getAnswer();
@@ -512,7 +572,6 @@ export default {
           setTimeout(() => {
             this.$nextTick(() => {
               for (let i = 0; i < this.count; i++) {
-                console.log(i);
                 this.save(i);
                 setTimeout(() => {
                   this.check(i);
@@ -530,7 +589,7 @@ export default {
         this.loading = false;
       }
     },
-    sortByCoordinates(data, threshold = 30, index) {
+    sortByCoordinates(data, threshold = 20, index) {
       // 计算每个框的平均 y 坐标
       const avgYCoordinates = data.map((box) => {
         const [topLeft, topRight, bottomRight, bottomLeft] = box;
@@ -572,7 +631,6 @@ export default {
               ...currentRow.map((item) => this.accuracy[index][item.index])
             );
             sortedIndex.push(...currentRow.map((item) => item.index)); // 记录排序后的索引
-            // console.log(currentRow);
             // 清空当前行
             currentRow = [{ index: i, avgY: avgYCoordinates[i] }];
           }
@@ -599,7 +657,6 @@ export default {
       this.smallPicIndex[index] = sortedIndex;
       this.character[index] = sortedCharacter;
       this.accuracy[index] = sortedAccuracy;
-      // console.log(this.character[index]);
       return sortedData;
     },
     // 把读到的文字对选项进行匹配
@@ -608,10 +665,12 @@ export default {
       this.form.q = [];
       this.form.a = [];
       this.form.q_small = [];
+      this.correctFlag = [];
       for (let i = 0; i < this.character.length; i++) {
         this.form.q[i] = []; // 初始化内部数组
         this.form.a[i] = []; // 初始化内部数组
         this.form.q_small[i] = []; // 初始化内部数组
+        this.correctFlag[i] = []; // 初始化内部数组
         let qNum = 1;
         let idFlag = false;
         let nameFlag = false;
@@ -628,13 +687,42 @@ export default {
           if (
             ((!this.isNumericString(this.character[i][j]) &&
               this.character[i][j] !== "S" &&
-              this.character[i][j] !== "#" &&
               this.character[i][j].length === 1 &&
               qNum < this.questionTotal) ||
               countMap[this.character[i][j]] === 2 ||
               this.character[i][j] == "0") &&
             this.selectedRadio === "option2"
           ) {
+            // 识别结果校正
+            if (this.useCorrect) {
+              if (this.patternA.test(this.character[i][j])) {
+                this.character[i][j] = "A";
+                this.correctFlag[i][qNum] = true;
+              }
+              else if (this.patternB.test(this.character[i][j])) {
+                this.character[i][j] = "B";
+                this.correctFlag[i][qNum] = true;
+              }
+              else if (this.patternC.test(this.character[i][j])) {
+                this.character[i][j] = "C";
+                this.correctFlag[i][qNum] = true;
+              }
+              else if (this.patternD.test(this.character[i][j])) {
+                this.character[i][j] = "D";
+                this.correctFlag[i][qNum] = true;
+              }
+              else if (this.patternT.test(this.character[i][j])) {
+                this.character[i][j] = "T";
+                this.correctFlag[i][qNum] = true;
+              }
+              else if (this.patternF.test(this.character[i][j])) {
+                this.character[i][j] = "F";
+                this.correctFlag[i][qNum] = true;
+              }
+              else {
+                this.correctFlag[i][qNum] = false;
+              }
+            }
             this.form.q[i][qNum] = this.character[i][j];
             this.form.a[i][qNum] = this.accuracy[i][j];
             if (this.useThreshold) {
@@ -669,8 +757,39 @@ export default {
             j = j + 1;
             for (let k = j; k < j + 15; k++) {
               if (this.character[i][k] && this.character[i][k] !== "16") {
+                // 识别结果校正
+                if (this.useCorrect) {
+                  if (this.patternA.test(this.character[i][k])) {
+                    this.character[i][k] = "A";
+                    this.correctFlag[i][qNum] = true;
+                  }
+                  else if (this.patternB.test(this.character[i][k])) {
+                    this.character[i][k] = "B";
+                    this.correctFlag[i][qNum] = true;
+                  }
+                  else if (this.patternC.test(this.character[i][k])) {
+                    this.character[i][k] = "C";
+                    this.correctFlag[i][qNum] = true;
+                  }
+                  else if (this.patternD.test(this.character[i][k])) {
+                    this.character[i][k] = "D";
+                    this.correctFlag[i][qNum] = true;
+                  }
+                  else if (this.patternT.test(this.character[i][k])) {
+                    this.character[i][k] = "T";
+                    this.correctFlag[i][qNum] = true;
+                  }
+                  else if (this.patternF.test(this.character[i][k])) {
+                    this.character[i][k] = "F";
+                    this.correctFlag[i][qNum] = true;
+                  } else {
+                    this.correctFlag[i][qNum] = false;
+                  }
+                }
                 // 通常"#"、"目"都是划掉的答案
-                if (this.character[i][k] === "#" || this.character[i][k] === "目") {
+                if (
+                  this.character[i][k] === "目"
+                ) {
                   j++;
                   continue;
                 }
@@ -721,8 +840,39 @@ export default {
             }
             for (let k = j; k < j + 15; k++) {
               if (this.character[i][k] && this.character[i][k] !== "31") {
+                // 识别结果校正
+                if (this.useCorrect) {
+                  if (this.patternA.test(this.character[i][k])) {
+                    this.character[i][k] = "A";
+                    this.correctFlag[i][qNum] = true;
+                  }
+                  else if (this.patternB.test(this.character[i][k])) {
+                    this.character[i][k] = "B";
+                    this.correctFlag[i][qNum] = true;
+                  }
+                  else if (this.patternC.test(this.character[i][k])) {
+                    this.character[i][k] = "C";
+                    this.correctFlag[i][qNum] = true;
+                  }
+                  else if (this.patternD.test(this.character[i][k])) {
+                    this.character[i][k] = "D";
+                    this.correctFlag[i][qNum] = true;
+                  }
+                  else if (this.patternT.test(this.character[i][k])) {
+                    this.character[i][k] = "T";
+                    this.correctFlag[i][qNum] = true;
+                  }
+                  else if (this.patternF.test(this.character[i][k])) {
+                    this.character[i][k] = "F";
+                    this.correctFlag[i][qNum] = true;
+                  } else {
+                    this.correctFlag[i][qNum] = false;
+                  }
+                }
                 // 通常"#"、"目"都是划掉的答案
-                if (this.character[i][k] === "#" || this.character[i][k] === "目") {
+                if (
+                  this.character[i][k] === "目"
+                ) {
                   j++;
                   continue;
                 }
@@ -773,8 +923,39 @@ export default {
             }
             for (let k = j; k < j + 15; k++) {
               if (this.character[i][k] && this.character[i][k] !== "46") {
+                // 识别结果校正
+                if (this.useCorrect) {
+                  if (this.patternA.test(this.character[i][k])) {
+                    this.character[i][k] = "A";
+                    this.correctFlag[i][qNum] = true;
+                  }
+                  else if (this.patternB.test(this.character[i][k])) {
+                    this.character[i][k] = "B";
+                    this.correctFlag[i][qNum] = true;
+                  }
+                  else if (this.patternC.test(this.character[i][k])) {
+                    this.character[i][k] = "C";
+                    this.correctFlag[i][qNum] = true;
+                  }
+                  else if (this.patternD.test(this.character[i][k])) {
+                    this.character[i][k] = "D";
+                    this.correctFlag[i][qNum] = true;
+                  }
+                  else if (this.patternT.test(this.character[i][k])) {
+                    this.character[i][k] = "T";
+                    this.correctFlag[i][qNum] = true;
+                  }
+                  else if (this.patternF.test(this.character[i][k])) {
+                    this.character[i][k] = "F";
+                    this.correctFlag[i][qNum] = true;
+                  } else {
+                    this.correctFlag[i][qNum] = false;
+                  }
+                }
                 // 通常"#"、"目"都是划掉的答案
-                if (this.character[i][k] === "#" || this.character[i][k] === "目") {
+                if (
+                  this.character[i][k] === "目"
+                ) {
                   j++;
                   continue;
                 }
@@ -825,8 +1006,39 @@ export default {
             }
             for (let k = j; k < j + 15; k++) {
               if (this.character[i][k]) {
+                // 识别结果校正
+                if (this.useCorrect) {
+                  if (this.patternA.test(this.character[i][k])) {
+                    this.character[i][k] = "A";
+                    this.correctFlag[i][qNum] = true;
+                  }
+                  else if (this.patternB.test(this.character[i][k])) {
+                    this.character[i][k] = "B";
+                    this.correctFlag[i][qNum] = true;
+                  }
+                  else if (this.patternC.test(this.character[i][k])) {
+                    this.character[i][k] = "C";
+                    this.correctFlag[i][qNum] = true;
+                  }
+                  else if (this.patternD.test(this.character[i][k])) {
+                    this.character[i][k] = "D";
+                    this.correctFlag[i][qNum] = true;
+                  }
+                  else if (this.patternT.test(this.character[i][k])) {
+                    this.character[i][k] = "T";
+                    this.correctFlag[i][qNum] = true;
+                  }
+                  else if (this.patternF.test(this.character[i][k])) {
+                    this.character[i][k] = "F";
+                    this.correctFlag[i][qNum] = true;
+                  } else {
+                    this.correctFlag[i][qNum] = false;
+                  }
+                }
                 // 通常"#"、"目"都是划掉的答案
-                if (this.character[i][k] === "#" || this.character[i][k] === "目") {
+                if (
+                  this.character[i][k] === "目"
+                ) {
                   j++;
                   continue;
                 }
@@ -1001,6 +1213,7 @@ export default {
           this.lackFlag[i] = true;
         }
       }
+      console.log(this.correctFlag)
       this.count = this.form.q.length;
     },
     // 函数用于检查字符串是否为中文字符
@@ -1021,20 +1234,31 @@ export default {
     },
     // 校验答案
     check(index) {
-      let correctNum = 0; // 正确数
+      let score = 0; // 得分
       let correct_arr = [];
       let wrong_arr = [];
       for (let i = 1, j = 0, k = 0; i < this.answer.length; i++) {
         if (this.answer[i] === this.form.q[index][i]) {
-          correctNum++;
+          // 判断题
+          if (this.answer[i] === "T" || this.answer[i] === "F") {
+            score += this.judgePoint;
+          }
+          // 选择题
+          else {
+            score += this.selectPoint;
+          }
           correct_arr[j++] = i;
         } else {
           wrong_arr[k++] = i;
         }
       }
+      let totalScore =
+        this.judgeTotal * this.judgePoint +
+        (this.questionTotal - this.judgeTotal) * this.selectPoint;
       this.form.correct_arr[index] = correct_arr.join(",");
       this.form.wrong_arr[index] = wrong_arr.join(",");
-      this.form.score_arr[index] = correctNum + "/" + this.questionTotal; // 返回成绩
+      this.form.score_arr[index] = score; // 返回成绩
+      this.form.fullScore = totalScore;
     },
     validateInput(rule, value, callback) {
       const match = rule.field.match(/q\.(\d+)\.(\d+)/);
@@ -1141,8 +1365,11 @@ export default {
       }
       // 获取答案
       instance.get("/paperAnswer/selectById/" + paperId).then((res) => {
-        this.questionTotal = parseInt(res.data.questionTotal);
+        this.questionTotal = res.data.questionTotal;
         let answerStr = res.data.answer; // ABC
+        this.selectPoint = res.data.selectPoint;
+        this.judgePoint = res.data.judgePoint;
+        this.judgeTotal = res.data.judgeTotal;
         if (!answerStr) {
           this.$message.error("获取答案失败，请检查答案是否已经设置");
           return;
@@ -1215,8 +1442,13 @@ export default {
 }
 //修改输入框字体颜色
 .red-text {
-  :deep .el-input .el-input__inner {
+  :deep .el-input__inner {
     color: red;
+  }
+}
+.orange-text {
+  :deep .el-input__inner {
+    color: orange;
   }
 }
 </style>

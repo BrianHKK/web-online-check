@@ -33,6 +33,6 @@ build/
 ### VS Code ###
 .vscode/
 
-results
-results_pdf
-files
+results/
+results_pdf/
+files/

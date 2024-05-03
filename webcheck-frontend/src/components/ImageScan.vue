@@ -114,7 +114,7 @@
     <p style="font-size: 14px; margin: 0 0px 0 20px">选择题捕获方法</p>
     <el-tooltip placement="top">
       <template #content
-        >标记定位法会根据结果数组中的题号或特定中文进行定位，然后捕获定位后的n个结果作为选择题答案；<br />先到先取法会根据先捕获到的单个字符作为选择题答案；<br />两种方法各有利弊，可以尝试选择适合的方法。</template
+        >标记定位法会根据结果数组中的题号或特定中文进行定位，然后捕获定位后的n个结果作为选择题答案；<br />顺序捕获法会根据先捕获到的单个字符作为选择题答案；<br />两种方法各有利弊，可以尝试选择适合的方法。</template
       >
       <el-icon
         ><QuestionFilled style="width: 1.2em; height: 1.2em; margin-left: 4px"
@@ -123,7 +123,7 @@
     <div class="mb-2 flex items-center text-sm" style="margin-left: 20px">
       <el-radio-group v-model="selectedRadio" class="ml-4" :disabled="loading">
         <el-radio label="option1" size="large">标记定位法</el-radio>
-        <el-radio label="option2" size="large">先到先取法</el-radio>
+        <el-radio label="option2" size="large">顺序捕获法</el-radio>
       </el-radio-group>
     </div>
   </div>

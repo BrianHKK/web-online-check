@@ -4,8 +4,8 @@ import { Encrypt } from "@/utils/Encrypt";
 // const baseURL = "http://118.31.165.150:5520";
 
 // const baseURL = "http://172.31.233.204:5520";
-// const baseURL = "http://localhost:5520";
-const baseURL = 'http://172.29.38.85:5520'
+ const baseURL = "http://localhost:5520";
+// const baseURL = 'http://172.29.38.85:5520'
 
 const instance = axios.create({
   baseURL: baseURL,
